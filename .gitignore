@@ -58,3 +58,6 @@ Multi-view-lesion-detection-in-mammography-main (2)/
 *.pt
 *.log
 
+
+# Contains the private ntfy topic (repo is public)
+notify_done.sh
