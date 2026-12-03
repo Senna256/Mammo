@@ -26,22 +26,23 @@ import pandas as pd
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-from compare_literature import LABELS, MODELS, Table  # noqa: E402
+from compare_literature import LABELS, MODELS, Table  # noqa: E402  (same matching and model names)
 
 ROOT = HERE.parent
-SETS = {"masses": ROOT / "masses/Test/outputs", "lesions": ROOT / "Test/outputs"}
+SETS = {"masses": ROOT / "masses/Test/outputs", "lesions": ROOT / "Test/outputs"}  # standard predictions
 N_BOOT, SEED = 1000, 0
 
 
 def operating_points(table, w, n_gt, n_img):
     """P, R, F1 at 1 FPPI and at the max-F1 threshold for study weights w."""
+    # Walk down the score-sorted detections: entry i = threshold set at the i-th most confident box.
     dw = w[table.study]
     ctp, cfp = np.cumsum(dw * table.tp), np.cumsum(dw * ~table.tp)
     precision = ctp / np.maximum(ctp + cfp, 1e-12)
     recall = ctp / n_gt
     f1 = 2 * precision * recall / np.maximum(precision + recall, 1e-12)
     k = np.searchsorted(cfp, n_img + 1e-9, side="right") - 1  # last box with FP <= 1 per image
-    best = int(np.argmax(f1))
+    best = int(np.argmax(f1))                                  # threshold with the highest F1
     return {"P@1FPPI": precision[k], "R@1FPPI": recall[k], "F1@1FPPI": f1[k],
             "P@maxF1": precision[best], "R@maxF1": recall[best], "F1max": f1[best], "conf@maxF1": table.conf[best],
             "conf@1FPPI": table.conf[k]}
@@ -50,6 +51,7 @@ def operating_points(table, w, n_gt, n_img):
 rows = []
 for set_name, out_dir in SETS.items():
     for model in MODELS:
+        # Load the standard predictions of this model and check that no TEST image is missing.
         d = out_dir / model
         pred, gt = pd.read_csv(d / "predictions.csv"), pd.read_csv(d / "ground_truth.csv")
         import json
@@ -57,6 +59,7 @@ for set_name, out_dir in SETS.items():
         ids = sorted(set(pred.image_id) | set(gt.image_id))
         if len(ids) != n_test:
             raise RuntimeError(f"{set_name}/{model}: {len(ids)} ids, expected {n_test}")
+        # Image -> study code, and per-study counts used as denominators (reweighted in bootstrap).
         images = pd.DataFrame({"image_id": ids})
         studies = np.array(sorted(images.image_id.str.split("/").str[0].unique()))
         images["study_code"] = np.searchsorted(studies, images.image_id.str.split("/").str[0])
@@ -64,14 +67,17 @@ for set_name, out_dir in SETS.items():
         gt_per_study = np.bincount(images.set_index("image_id").loc[gt.image_id, "study_code"], minlength=len(studies))
         img_per_study = np.bincount(images.study_code, minlength=len(studies))
         pos_per_study = np.bincount(images.study_code[images.image_id.isin(positive)], minlength=len(studies))
+        # Two IoU thresholds x two scopes (FPs counted over all TEST images or over positive images only).
         for iou in (0.3, 0.5):
             for scope, p, per_study in (("whole TEST", pred, img_per_study),
                                         ("positive images", pred[pred.image_id.isin(positive)], pos_per_study)):
                 p = p.reset_index(drop=True)
                 table = Table(p, gt, images, iou)
-                table.conf = np.sort(p.confidence.to_numpy())[::-1]
+                table.conf = np.sort(p.confidence.to_numpy())[::-1]   # confidences in the table's order
                 ones = np.ones(len(studies))
-                est = operating_points(table, ones, gt_per_study.sum(), per_study.sum())
+                est = operating_points(table, ones, gt_per_study.sum(), per_study.sum())  # real TEST split
+                # Study-level bootstrap: w[s] = times study s is drawn. CIs only for the 1 FPPI point,
+                # since the max-F1 threshold is itself chosen on TEST.
                 rng = np.random.default_rng(SEED)
                 boot = []
                 for _ in range(N_BOOT):
@@ -86,6 +92,7 @@ for set_name, out_dir in SETS.items():
 
 df = pd.DataFrame(rows)
 df.to_csv(HERE / "outputs/precision_f1.csv", index=False)
+# Markdown tables: one per set and scope, IoU 0.3 columns plus max F1 at IoU 0.5.
 lines = ["# Precision, recall and F1 on TEST (standard predictions, IoU 0.3 unless noted)", ""]
 for set_name in SETS:
     for scope in ("whole TEST", "positive images"):
