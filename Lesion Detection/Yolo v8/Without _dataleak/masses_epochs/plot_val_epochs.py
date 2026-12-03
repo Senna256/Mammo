@@ -11,19 +11,23 @@ Output: masses_epochs/outputs/val_epochs_curves.png (re-run as more runs finish)
 from pathlib import Path
 
 import matplotlib
-matplotlib.use("Agg")
+matplotlib.use("Agg")                    # no display needed: write the PNG only
 import matplotlib.pyplot as plt
 import pandas as pd
 
 HERE = Path(__file__).resolve().parent
-RUNS = [("swin/Train/full_dataset", "Swin-T · full"), ("swin/Train/4k images", "Swin-T · 4k"),
-        ("swin/Train/positives", "Swin-T · positives"), ("swin/Train/positives_600ep", "Swin-T · positives · 600 ep"),
-        ("vit/Train/full_dataset", "ViT-S · full"), ("vit/Train/4k images", "ViT-S · 4k"),
-        ("vit/Train/positives", "ViT-S · positives"), ("vit_base/Train/positives", "ViT-B · positives")]
-TPR = "TPR@1FPPI_IoU0.3"
+RUNS = [  # (run folder under masses_epochs/, panel title)
+    ("swin/Train/full_dataset", "Swin-T · full"), ("swin/Train/4k images", "Swin-T · 4k"),
+    ("swin/Train/positives", "Swin-T · positives"), ("swin/Train/positives_600ep", "Swin-T · positives · 600 ep"),
+    ("vit/Train/full_dataset", "ViT-S · full"), ("vit/Train/4k images", "ViT-S · 4k"),
+    ("vit/Train/positives", "ViT-S · positives"), ("vit_base/Train/positives", "ViT-B · positives"),
+]
+TPR = "TPR@1FPPI_IoU0.3"                 # column of val_epochs.csv that is plotted
+# Colours: blue for TPR, dark grey for loss, orange for the TPR-based choice.
 SERIES, LOSS_INK, MUTED, TEXT, GRID = "#257de0", "#444444", "#666666", "#191919", "#e6e6e6"
 SELECT_TPR = "#f47230"
 
+# Only the runs whose VAL evaluation exists; one column of panels per run.
 runs = [(HERE / r, label) for r, label in RUNS if (HERE / r / "outputs/val_epochs.csv").exists()]
 if not runs:
     raise SystemExit("no val_epochs.csv yet")
@@ -31,17 +35,20 @@ fig, axes = plt.subplots(2, len(runs), figsize=(4.2 * len(runs), 6.4), sharex="c
                          gridspec_kw={"height_ratios": [1, 1.25]})
 for col, (run, label) in enumerate(runs):
     df = pd.read_csv(run / "outputs/val_epochs.csv").sort_values("epoch")
+    # Centred 3-epoch mean (ends use 2 epochs), the same smoothing as the tpr3 criterion.
     df["smooth"] = df[TPR].rolling(3, center=True, min_periods=1).mean()
-    e_loss = int(df.loc[df.val_loss.idxmin(), "epoch"])
-    e_tpr = int(df.loc[df.smooth.idxmax(), "epoch"])
+    e_loss = int(df.loc[df.val_loss.idxmin(), "epoch"])   # epoch the best.pt rule keeps
+    e_tpr = int(df.loc[df.smooth.idxmax(), "epoch"])      # epoch the tpr3 rule keeps
     top, bottom = axes[0, col], axes[1, col]
 
+    # Top: VAL loss. Bottom: VAL TPR, raw (faint) and smoothed.
     top.plot(df.epoch, df.val_loss, color=LOSS_INK, lw=2)
     top.set_yscale("log")
     top.set_title(label, loc="left", fontsize=11, color=TEXT)
     bottom.plot(df.epoch, df[TPR], color=SERIES, lw=1, alpha=0.35)
     bottom.plot(df.epoch, df.smooth, color=SERIES, lw=2)
     bottom.set_ylim(0, 0.8)
+    # Mark both selected epochs on both panels and apply a light, uncluttered style.
     for ax in (top, bottom):
         ax.axvline(e_loss, color=MUTED, ls="--", lw=1.2)
         ax.axvline(e_tpr, color=SELECT_TPR, ls="-", lw=1.2)
@@ -49,6 +56,7 @@ for col, (run, label) in enumerate(runs):
         for side in ("top", "right"):
             ax.spines[side].set_visible(False)
         ax.tick_params(colors=MUTED, labelsize=9)
+    # Text box with the smoothed VAL TPR at each selected epoch.
     r_loss = df.loc[df.epoch == e_loss].iloc[0]; r_tpr = df.loc[df.epoch == e_tpr].iloc[0]
     bottom.text(0.98, 0.04, f"lowest loss: ep {e_loss}, TPR {r_loss.smooth:.2f}\n"
                             f"best TPR: ep {e_tpr}, TPR {r_tpr.smooth:.2f}",
@@ -58,6 +66,7 @@ for col, (run, label) in enumerate(runs):
         top.set_ylabel("VAL loss (log)", color=MUTED)
         bottom.set_ylabel("VAL TPR @ 1 FPPI (IoU 0.3)", color=MUTED)
 
+# One shared legend above all panels.
 handles = [plt.Line2D([], [], color=LOSS_INK, lw=2, label="VAL loss"),
            plt.Line2D([], [], color=SERIES, lw=2, label="VAL TPR, 3-epoch mean"),
            plt.Line2D([], [], color=SERIES, lw=1, alpha=0.35, label="VAL TPR, per epoch"),

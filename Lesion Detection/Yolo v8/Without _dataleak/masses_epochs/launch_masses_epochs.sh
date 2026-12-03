@@ -7,17 +7,20 @@
 # random reads), then one tmux queue per GPU. Logs: train_*.log next to each script and
 # val_epochs.log in each outputs/.
 # Usage: ./launch_masses_epochs.sh
-cd "$(dirname "$(readlink -f "$0")")"
+cd "$(dirname "$(readlink -f "$0")")"    # work from masses_epochs/
+# HERE = masses_epochs/, M = masses/ (where the eval scripts of the first run live)
 HERE="$PWD"; M="$(cd ../masses && pwd)"; PY=/home/enric/Mammo/mammo_env/bin/python
 
 run() {  # $1 = training script, $2 = eval script (data + model definition for the VAL evaluation)
   local dir name; dir="$(dirname "$1")"; name="$(basename "$1" .py)"
   echo "[$(date '+%d/%m %H:%M')] TRAIN $1"
+  # Train from the script's own folder (its outputs/ are relative to it); skip VAL if training fails.
   (cd "$dir" && "$PY" "$name.py" --train > "$name.log" 2>&1) || { echo "FAILED training $1"; return; }
   echo "[$(date '+%d/%m %H:%M')] VAL epochs $1"
   "$PY" eval_val_epochs.py "$2" "$dir" > "$dir/outputs/val_epochs.log" 2>&1 || echo "FAILED VAL $1"
-  tail -2 "$dir/outputs/val_epochs.log"
+  tail -2 "$dir/outputs/val_epochs.log"   # the two lines with the epoch each rule picks
 }
+# One queue per GPU, runs one after the other (one job per GPU).
 queue_swin() {
   run "swin/Train/full_dataset/train_full_swin_masses.py" "$M/swin/Test/full_dataset/eval_full_swin_masses.py"
   run "swin/Train/4k images/train_4k_swin_masses.py" "$M/swin/Test/4k images/eval_4k_swin_masses.py"
@@ -34,6 +37,8 @@ queue_vit() {
 }
 prewarm() {  # TRAIN+VAL DICOMs (the official "training" split) read sequentially once
   echo "[$(date '+%d/%m %H:%M')] prewarm start"
+  # Python prints the path of every TRAIN+VAL DICOM once; cat reads them all and discards the bytes,
+  # which leaves them in the Linux page cache so training does not wait on the disk.
   "$PY" -c "
 import csv
 seen = set()
@@ -48,6 +53,7 @@ for r in csv.DictReader(open('/home/enric/Datasets/Original/vindr/finding_annota
 case "$1" in
   __lib) return 0 2>/dev/null || exit 0 ;;  # sourced by the tmux sessions: only define the functions
   *)
+    # Three tmux sessions: prewarm, then each GPU queue waits until prewarm has finished.
     mkdir -p logs
     tmux new-session -d -s masses_epochs_prewarm "bash -c 'source ./launch_masses_epochs.sh __lib; prewarm' > logs/prewarm.log 2>&1"
     tmux new-session -d -s masses_epochs_gpu0 "while tmux has-session -t masses_epochs_prewarm 2>/dev/null; do sleep 30; done; CUDA_VISIBLE_DEVICES=0 bash -c 'source ./launch_masses_epochs.sh __lib; queue_swin' > logs/gpu0.log 2>&1"

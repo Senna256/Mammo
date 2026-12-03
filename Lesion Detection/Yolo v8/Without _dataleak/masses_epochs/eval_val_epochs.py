@@ -38,11 +38,13 @@ parser.add_argument("--batch", type=int, default=8)
 parser.add_argument("--workers", type=int, default=16)
 args = parser.parse_args()
 
+# Load the evaluation script as a module (data, preprocessing, model, matching and metric functions).
 spec = importlib.util.spec_from_file_location("eval_module", args.eval_script.resolve())
 ev = importlib.util.module_from_spec(spec)
 sys.path.insert(0, str(args.eval_script.resolve().parent))
 spec.loader.exec_module(ev)
 
+# Saved epochs still to evaluate: those already in val_epochs.csv are skipped (resumable).
 epochs_dir = args.run_dir / "outputs" / "epochs"
 out_csv = args.run_dir / "outputs" / "val_epochs.csv"
 done = set(pd.read_csv(out_csv)["epoch"]) if out_csv.exists() else set()
@@ -58,42 +60,53 @@ loader = DataLoader(ev.VindrDataset(val_records, ev.IMG_SIZE), batch_size=args.b
                     num_workers=args.workers, collate_fn=ev.collate_fn)
 batches, gt_rows = [], []
 for images, targets, paths in tqdm(loader, desc="VAL preprocessing", unit="batch", dynamic_ncols=True):
+    # Keep one channel as uint8 (4x less RAM than float); rebuilt to 3 float channels at inference.
     batches.append(((images[:, 0] * 255).round().to(torch.uint8), [ev.image_key(p) for p in paths]))
+    # GT boxes from normalised (cx, cy, w, h) to pixel corners.
     boxes = targets["bboxes"].numpy() * ev.IMG_SIZE
     for b, (cx, cy, w, h) in zip(targets["batch_idx"].numpy(), boxes):
         gt_rows.append((ev.image_key(paths[int(b)]), cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2))
 ground_truth = pd.DataFrame(gt_rows, columns=["image_id", "x1", "y1", "x2", "y2"])
+# Sensitivity is divided by every GT box in the CSV (as in the TEST evaluation), even if preprocessing dropped one.
 n_images, total_gt = len(val_records), sum(len(r["boxes"]) for r in val_records)
 print(f"VAL: {n_images:,} images, {total_gt} GT boxes ({len(ground_truth)} kept by preprocessing)", flush=True)
 
+# Build the network once (no ImageNet download needed: weights come from each checkpoint).
 with contextlib.redirect_stdout(io.StringIO()):
     model = ev.build_model(pretrained=False)
 model.eval()
 
+# For each saved epoch: load its weights, predict on the cached VAL batches, compute the metrics.
 for path in tqdm(checkpoints, desc="Epochs", unit="epoch", dynamic_ncols=True):
     checkpoint = torch.load(path, map_location=ev.DEVICE, weights_only=False)
     model.load_state_dict(checkpoint["model"], strict=True)
     rows = []
     for grey, image_ids in batches:
+        # uint8 grey -> float in [0, 1], repeated to the 3 channels the backbone expects.
         images = grey.to(ev.DEVICE).float().div(255).unsqueeze(1).expand(-1, 3, -1, -1).contiguous()
         with torch.no_grad(), torch.amp.autocast(device_type="cuda", enabled=ev.DEVICE.type == "cuda"):
             output = model(images)
         decoded = (output[0] if isinstance(output, (tuple, list)) else output).float()
+        # Same post-processing as the TEST evaluation (NMS 0.70, at most 10 boxes per image).
         for image_id, det in zip(image_ids, non_max_suppression(
                 decoded, conf_thres=ev.CONF_THRESHOLD, iou_thres=ev.NMS_IOU_THRESHOLD, max_det=ev.MAX_DETECTIONS)):
             for x1, y1, x2, y2, conf, _ in det.cpu().numpy().tolist():
                 rows.append((image_id, conf, x1, y1, x2, y2))
     predictions = pd.DataFrame(rows, columns=["image_id", "confidence", "x1", "y1", "x2", "y2"])
 
+    # The VAL loss was stored in the checkpoint by the training script.
     row = {"epoch": checkpoint["epoch"], "val_loss": checkpoint.get("val_loss")}
     for iou in (0.3, 0.5):
+        # TP flag per box, in descending confidence order; cumulative sums give the FROC / PR curve.
         tp = ev.match_detections(predictions, ground_truth, iou)
         cum_tp, cum_fp = np.cumsum(tp), np.cumsum(~tp)
         row[f"AP@{iou}"] = ev.average_precision(cum_tp, cum_fp, total_gt)
         for fppi in ((0.25, 0.5, 1.0, 2.0) if iou == 0.3 else (1.0,)):
             row[f"TPR@{fppi:g}FPPI_IoU{iou}"] = ev.tpr_at_fppi(cum_tp, cum_fp, total_gt, n_images, fppi)
+    # Append after every epoch, so an interrupted run loses at most one epoch.
     pd.DataFrame([row]).to_csv(out_csv, mode="a", header=not out_csv.exists(), index=False)
 
+# Rewrite the CSV sorted by epoch and print the epoch each rule would pick.
 df = pd.read_csv(out_csv).sort_values("epoch")
 df.to_csv(out_csv, index=False)
 best_loss = df.loc[df.val_loss.idxmin()]

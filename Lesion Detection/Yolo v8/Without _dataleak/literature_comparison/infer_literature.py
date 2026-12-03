@@ -31,8 +31,8 @@ from tqdm import tqdm
 from ultralytics.utils.nms import non_max_suppression
 
 HERE = Path(__file__).resolve().parent
-MAX_DETECTIONS = 100
-NMS_SETTINGS = {"nms070": 0.70, "nms010": 0.10}
+MAX_DETECTIONS = 100                                 # COCO keeps up to 100 boxes per image
+NMS_SETTINGS = {"nms070": 0.70, "nms010": 0.10}      # output file suffix -> NMS IoU threshold
 
 parser = argparse.ArgumentParser()
 parser.add_argument("eval_script", type=Path)
@@ -45,6 +45,8 @@ parser.add_argument("--name", default=None, help="output folder name (default: t
 parser.add_argument("--device", default=None, help="e.g. cuda:0 (default: the eval script's DEVICE)")
 args = parser.parse_args()
 
+# Load the evaluation script as a module: same dataset records, preprocessing, model builder and
+# constants as the standard evaluation, without copying code. Its main() is not run.
 script = args.eval_script.resolve()
 sys.path.insert(0, str(script.parent))
 spec = importlib.util.spec_from_file_location("eval_module", script)
@@ -55,7 +57,7 @@ if args.device:
     ev.DEVICE = torch.device(args.device)
 out_dir = HERE / "outputs" / args.set / (args.name or ev.EXPERIMENT)
 out_dir.mkdir(parents=True, exist_ok=True)
-with contextlib.redirect_stdout(io.StringIO()):
+with contextlib.redirect_stdout(io.StringIO()):     # hide the dataset summary the eval script prints
     _, _, test_records = ev.build_dataset_records()
 checkpoint_path = args.checkpoint.resolve() if args.checkpoint else ev.CHECKPOINT_DIR / "best.pt"
 model, checkpoint = ev.load_model(checkpoint_path)
@@ -64,13 +66,15 @@ print(f"[{args.set}/{args.name or ev.EXPERIMENT}] {checkpoint_path} (epoch {chec
 
 loader = DataLoader(ev.VindrDataset(test_records, ev.IMG_SIZE), batch_size=args.batch, shuffle=False,
                     num_workers=args.workers, pin_memory=True, collate_fn=ev.collate_fn)
-rows = {k: [] for k in NMS_SETTINGS}
-gt_rows = []
+rows = {k: [] for k in NMS_SETTINGS}   # one prediction list per NMS setting
+gt_rows = []                           # GT boxes as the model sees them (after resize / letterbox)
 start = time.time()
 for images, targets, paths in tqdm(loader, desc=ev.EXPERIMENT, unit="batch", dynamic_ncols=True):
     with torch.no_grad(), torch.amp.autocast(device_type="cuda", enabled=ev.DEVICE.type == "cuda"):
         output = model(images.to(ev.DEVICE, non_blocking=True))
+    # In eval mode the YOLOv8 head returns (decoded boxes, raw maps); keep the decoded boxes.
     decoded = (output[0] if isinstance(output, (tuple, list)) else output).float()
+    # Same forward pass, two post-processings: only the NMS IoU threshold changes.
     for key, nms_iou in NMS_SETTINGS.items():
         detections = non_max_suppression(decoded, conf_thres=ev.CONF_THRESHOLD, iou_thres=nms_iou,
                                          max_det=MAX_DETECTIONS)
@@ -78,10 +82,12 @@ for images, targets, paths in tqdm(loader, desc=ev.EXPERIMENT, unit="batch", dyn
             image_id = ev.image_key(paths[i])
             for x1, y1, x2, y2, conf, _ in det.cpu().numpy().tolist():
                 rows[key].append((image_id, conf, x1, y1, x2, y2))
+    # GT boxes come normalised as (cx, cy, w, h); convert to pixel corners like the predictions.
     boxes = targets["bboxes"].numpy() * ev.IMG_SIZE
     for batch_index, (cx, cy, w, h) in zip(targets["batch_idx"].numpy(), boxes):
         gt_rows.append((ev.image_key(paths[int(batch_index)]), cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2))
 
+# Save predictions, GT and a meta.json describing the run (checkpoint, epoch, settings, counts).
 for key in NMS_SETTINGS:
     pd.DataFrame(rows[key], columns=["image_id", "confidence", "x1", "y1", "x2", "y2"]).to_csv(
         out_dir / f"predictions_{key}.csv", index=False)

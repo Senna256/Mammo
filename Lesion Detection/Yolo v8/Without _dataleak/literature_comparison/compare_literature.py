@@ -36,8 +36,8 @@ MODELS = ["swin_full", "swin_4k", "swin_positives", "vit_full", "vit_4k", "vit_p
 LABELS = {"swin_full": "Swin-T · full", "swin_4k": "Swin-T · 4k", "swin_positives": "Swin-T · positives",
           "vit_full": "ViT-S · full", "vit_4k": "ViT-S · 4k", "vit_positives": "ViT-S · positives"}
 N_BOOT, SEED = 1000, 0
-COCO_RECALL_POINTS = np.linspace(0, 1, 101)
-COCO_AR_IOUS = np.arange(0.50, 0.96, 0.05)
+COCO_RECALL_POINTS = np.linspace(0, 1, 101)       # COCO AP: precision read at recall 0, 0.01, ..., 1
+COCO_AR_IOUS = np.arange(0.50, 0.96, 0.05)         # COCO AR: IoU thresholds 0.50, 0.55, ..., 0.95
 
 PUBLISHED_MAP50 = [  # mass-positive official TEST images (Buyukdemirci & Saritas, Table 1)
     ("Buyukdemirci & Saritas 2026 (DINO + ConvNeXt-S, 1280x1600)", 0.709),
@@ -53,27 +53,34 @@ PUBLISHED_TRANSREG = [  # VinDr-Mammo masses, recall at 0.5 / 1 / 2 FPPI, IoU > 
 
 
 def iou_matrix(a, b):
+    """IoU between every box of a (N x 4) and every box of b (M x 4), boxes as x1, y1, x2, y2. Returns N x M."""
+    # Corners of the intersection rectangle for every pair (broadcast N x 1 against 1 x M).
     x1 = np.maximum(a[:, None, 0], b[None, :, 0]); y1 = np.maximum(a[:, None, 1], b[None, :, 1])
     x2 = np.minimum(a[:, None, 2], b[None, :, 2]); y2 = np.minimum(a[:, None, 3], b[None, :, 3])
-    inter = np.clip(x2 - x1, 0, None) * np.clip(y2 - y1, 0, None)
+    inter = np.clip(x2 - x1, 0, None) * np.clip(y2 - y1, 0, None)  # 0 when the boxes do not overlap
     ua = (a[:, 2] - a[:, 0]) * (a[:, 3] - a[:, 1]); ub = (b[:, 2] - b[:, 0]) * (b[:, 3] - b[:, 1])
     union = ua[:, None] + ub[None, :] - inter
     return np.where(union > 0, inter / np.maximum(union, 1e-12), 0.0)
 
 
 def match(pred, gt, thr, strict=False):
-    """Greedy per-image matching by descending score (COCO / VOC). Returns a TP flag per row of pred."""
+    """Greedy per-image matching by descending score (COCO / VOC). Returns a TP flag per row of pred.
+
+    The most confident box takes the free ground-truth box it overlaps most; if that IoU passes the
+    threshold it is a TP and the GT box is used up. Every other box (duplicates, misses) is a FP.
+    strict=True uses IoU > thr (TransReg) instead of IoU >= thr (COCO and our protocol).
+    """
     tp = np.zeros(len(pred), bool)
     gt_by_image = {k: v[["x1", "y1", "x2", "y2"]].to_numpy() for k, v in gt.groupby("image_id")}
     for image_id, group in pred.groupby("image_id"):
         g = gt_by_image.get(image_id)
-        if g is None:
+        if g is None:            # image without ground truth: all its boxes are FPs
             continue
         order = group.index.to_numpy()[np.argsort(-group["confidence"].to_numpy(), kind="stable")]
         ious = iou_matrix(pred.loc[order, ["x1", "y1", "x2", "y2"]].to_numpy(), g)
         used = np.zeros(len(g), bool)
         for row, idx in enumerate(order):
-            cand = np.where(used, -1.0, ious[row])
+            cand = np.where(used, -1.0, ious[row])   # GT boxes already taken cannot match again
             j = int(np.argmax(cand))
             if cand[j] > thr if strict else cand[j] >= thr:
                 used[j] = True; tp[idx] = True
@@ -81,44 +88,57 @@ def match(pred, gt, thr, strict=False):
 
 
 class Table:
-    """Detections sorted by score with TP flag and study code, so bootstrap only reweights studies."""
+    """Detections sorted by score with TP flag and study code, so bootstrap only reweights studies.
+
+    Matching is done once here. In a bootstrap replicate a study drawn k times simply counts k times,
+    so every metric can be computed from this table with a weight per study (see weighted_cums).
+    """
 
     def __init__(self, pred, gt, images, thr, strict=False):
         pred = pred.reset_index(drop=True)
         tp = match(pred, gt, thr, strict)
+        # Sort all detections of the split by confidence: walking down this list = lowering the threshold.
         order = np.argsort(-pred["confidence"].to_numpy(), kind="mergesort")
         self.tp = tp[order]
         self.study = images.set_index("image_id").loc[pred["image_id"].to_numpy()[order], "study_code"].to_numpy()
 
 
 def weighted_cums(table, w):
+    """Cumulative TP and FP counts down the score-sorted list, each detection weighted by its study's w."""
     dw = w[table.study]
     return np.cumsum(dw * table.tp), np.cumsum(dw * ~table.tp)
 
 
 def coco_ap(table, w, n_gt):
+    """COCO average precision: mean of the interpolated precision at the 101 recall points."""
     ctp, cfp = weighted_cums(table, w)
     if len(ctp) == 0 or n_gt == 0:
         return 0.0
     recall = ctp / n_gt
     precision = ctp / np.maximum(ctp + cfp, 1e-12)
+    # Interpolation: precision at recall r = best precision at any recall >= r.
     precision = np.maximum.accumulate(precision[::-1])[::-1]
+    # First detection reaching each recall point; recall points never reached count as precision 0.
     idx = np.searchsorted(recall, COCO_RECALL_POINTS, side="left")
     return float(np.mean(np.where(idx < len(precision), precision[np.minimum(idx, len(precision) - 1)], 0.0)))
 
 
 def recall_at_fppi(table, w, n_gt, n_images, fppi):
+    """Sensitivity (FROC point) when the threshold lets through at most fppi false positives per image."""
     ctp, cfp = weighted_cums(table, w)
+    # Number of top detections kept while the FP count stays <= fppi * images.
     kept = np.searchsorted(cfp, fppi * n_images + 1e-9, side="right")
     return float(ctp[kept - 1] / n_gt) if kept > 0 else 0.0
 
 
 def top_k(pred, k):
+    """Keep the k most confident boxes of each image (our standard protocol uses k = 10)."""
     pred = pred.sort_values("confidence", ascending=False, kind="mergesort")
     return pred.groupby("image_id", sort=False).head(k)
 
 
 def evaluate(set_name, model):
+    """All protocols for one model, with point estimate and 95 % bootstrap CI. Returns one row per metric."""
     d = OUT / set_name / model
     meta = json.loads((d / "meta.json").read_text())
     gt = pd.read_csv(d / "ground_truth.csv")
@@ -131,14 +151,16 @@ def evaluate(set_name, model):
     images = pd.DataFrame({"image_id": all_ids})
     images["study"] = images.image_id.str.split("/").str[0]
     studies = np.array(sorted(images.study.unique()))
-    images["study_code"] = np.searchsorted(studies, images.study)
+    images["study_code"] = np.searchsorted(studies, images.study)   # study as an integer 0..S-1
     positive = set(gt.image_id)
     images["positive"] = images.image_id.isin(positive)
+    # Per-study counts of GT boxes, images and positive images: the denominators, reweighted in bootstrap.
     gt_per_study = np.bincount(images.set_index("image_id").loc[gt.image_id, "study_code"], minlength=len(studies))
     img_per_study = np.bincount(images.study_code, minlength=len(studies))
     pos_per_study = np.bincount(images.study_code[images.positive], minlength=len(studies))
 
-    pos = lambda p: p[p.image_id.isin(positive)]
+    pos = lambda p: p[p.image_id.isin(positive)]   # predictions on positive images only
+    # One sorted, matched table per protocol (matching is the slow part, done once).
     tables = {
         "A_ap50_pos": Table(pos(p70), gt, images, 0.5),
         "A_ap50_all": Table(p70, gt, images, 0.5),
@@ -149,6 +171,7 @@ def evaluate(set_name, model):
     }
 
     def metrics(w):
+        """Every metric for study weights w (all ones = the real TEST split)."""
         n_gt = float(w @ gt_per_study); n_img = float(w @ img_per_study); n_pos = float(w @ pos_per_study)
         m = {"A: mAP50, mass/lesion-positive images (COCO)": coco_ap(tables["A_ap50_pos"], w, n_gt),
              "A: mAP50, whole TEST (COCO)": coco_ap(tables["A_ap50_all"], w, n_gt),
@@ -163,18 +186,21 @@ def evaluate(set_name, model):
         return m
 
     est = metrics(np.ones(len(studies)))
+    # Bootstrap: draw S studies with replacement; w[s] = how many times study s was drawn.
     rng = np.random.default_rng(SEED)
     boot = []
     for _ in range(N_BOOT):
         w = np.bincount(rng.integers(0, len(studies), len(studies)), minlength=len(studies)).astype(float)
         boot.append(metrics(w))
     boot = pd.DataFrame(boot)
+    # 95 % CI = 2.5 and 97.5 percentiles of the bootstrap replicates.
     return [{"set": set_name, "experiment": model, "label": LABELS[model], "epoch": meta["checkpoint_epoch"],
              "metric": k, "estimate": v, "ci_low": boot[k].quantile(0.025), "ci_high": boot[k].quantile(0.975)}
             for k, v in est.items()]
 
 
 def main():
+    # Evaluate every model that has predictions (from infer_literature.py).
     rows = []
     for set_name in ("masses", "lesions"):
         for model in MODELS:
@@ -184,7 +210,8 @@ def main():
     df = pd.DataFrame(rows)
     df.to_csv(OUT / "literature_metrics.csv", index=False)
 
-    # Sanity check against the standard evaluation.
+    # Sanity check against the standard evaluation: protocol C must give exactly the TPR@1FPPI already
+    # reported, otherwise the new predictions or the matching code differ from the standard pipeline.
     for set_name, summary_path in (("masses", ROOT / "masses/Test/outputs/comparison/summary_comparison.csv"),
                                    ("lesions", ROOT / "Test/outputs/comparison/summary_comparison.csv")):
         s = pd.read_csv(summary_path).set_index("experiment")["TPR@IoU0.30_1FPPI"]
@@ -193,6 +220,7 @@ def main():
             flag = "OK" if abs(c[k] - s[k]) < 1e-9 else "MISMATCH"
             print(f"check {set_name}/{k}: standard {s[k]:.4f} | recomputed {c[k]:.4f} {flag}")
 
+    # Markdown report: our numbers and, for masses, the published ones in italics.
     fmt = lambda r: f"{r.estimate:.3f} ({r.ci_low:.3f}-{r.ci_high:.3f})"
     get = lambda s, m, k: df[(df.set == s) & (df.experiment == m) & (df.metric == k)].iloc[0]
     lines = ["# Our models with the protocols of published VinDr-Mammo work", ""]
