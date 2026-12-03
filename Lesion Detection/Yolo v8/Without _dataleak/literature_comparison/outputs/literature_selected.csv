@@ -1,0 +1,221 @@
+set,experiment,label,epoch,metric,estimate,ci_low,ci_high
+masses,swin_full,Swin-T · full,13,"A: mAP50, mass/lesion-positive images (COCO)",0.3887393115519479,0.3316883378291615,0.4519280139909902
+masses,swin_full,Swin-T · full,13,"A: mAP50, whole TEST (COCO)",0.21343222974104997,0.15882184480442268,0.2803227620594604
+masses,swin_full,Swin-T · full,13,"A: AR@100, IoU 0.50:0.95, positive images",0.49957805907173,0.4660331339162448,0.5316962281095645
+masses,swin_full,Swin-T · full,13,"B: recall@0.5 FPPI, NMS 0.1, IoU>0.2, FPPI over whole TEST",0.6244725738396625,0.5475174342273526,0.7005319901025097
+masses,swin_full,Swin-T · full,13,"B: recall@0.5 FPPI, NMS 0.1, IoU>0.2, FPPI over positive images",0.6118143459915611,0.5359992805755396,0.6986643835616438
+masses,swin_full,Swin-T · full,13,"B: recall@1 FPPI, NMS 0.1, IoU>0.2, FPPI over whole TEST",0.6877637130801688,0.6222838502007476,0.759673500514312
+masses,swin_full,Swin-T · full,13,"B: recall@1 FPPI, NMS 0.1, IoU>0.2, FPPI over positive images",0.6835443037974683,0.6169215795328142,0.7590558741516283
+masses,swin_full,Swin-T · full,13,"B: recall@2 FPPI, NMS 0.1, IoU>0.2, FPPI over whole TEST",0.759493670886076,0.6925891260910716,0.8250099206349206
+masses,swin_full,Swin-T · full,13,"B: recall@2 FPPI, NMS 0.1, IoU>0.2, FPPI over positive images",0.759493670886076,0.6918862612612613,0.8250099206349206
+masses,swin_full,Swin-T · full,13,"C: TPR@1 FPPI, standard protocol (check)",0.6371308016877637,0.5687529324719386,0.71490589198036
+masses,swin_4k,Swin-T · 4k,57,"A: mAP50, mass/lesion-positive images (COCO)",0.39978474513055823,0.33300401422042875,0.4781476287035984
+masses,swin_4k,Swin-T · 4k,57,"A: mAP50, whole TEST (COCO)",0.24355972750239718,0.17894733667342133,0.3235770132497828
+masses,swin_4k,Swin-T · 4k,57,"A: AR@100, IoU 0.50:0.95, positive images",0.39746835443037976,0.35453984287317614,0.44511398910473843
+masses,swin_4k,Swin-T · 4k,57,"B: recall@0.5 FPPI, NMS 0.1, IoU>0.2, FPPI over whole TEST",0.5822784810126582,0.5039990191804707,0.665143789696542
+masses,swin_4k,Swin-T · 4k,57,"B: recall@0.5 FPPI, NMS 0.1, IoU>0.2, FPPI over positive images",0.5443037974683544,0.4623449131513647,0.6238677404624517
+masses,swin_4k,Swin-T · 4k,57,"B: recall@1 FPPI, NMS 0.1, IoU>0.2, FPPI over whole TEST",0.6582278481012658,0.5800755660268935,0.7354176552465914
+masses,swin_4k,Swin-T · 4k,57,"B: recall@1 FPPI, NMS 0.1, IoU>0.2, FPPI over positive images",0.5949367088607594,0.5228940878962084,0.6748044663990944
+masses,swin_4k,Swin-T · 4k,57,"B: recall@2 FPPI, NMS 0.1, IoU>0.2, FPPI over whole TEST",0.7088607594936709,0.6377425970388155,0.7798165137614679
+masses,swin_4k,Swin-T · 4k,57,"B: recall@2 FPPI, NMS 0.1, IoU>0.2, FPPI over positive images",0.6708860759493671,0.5983191812289769,0.7500243190661479
+masses,swin_4k,Swin-T · 4k,57,"C: TPR@1 FPPI, standard protocol (check)",0.6160337552742616,0.5365853658536586,0.6914108133761682
+masses,swin_positives,Swin-T · positives,91,"A: mAP50, mass/lesion-positive images (COCO)",0.46490550803189157,0.3876913494828613,0.5564861565124841
+masses,swin_positives,Swin-T · positives,91,"A: mAP50, whole TEST (COCO)",0.14666364103659935,0.107656092762499,0.21094262550605922
+masses,swin_positives,Swin-T · positives,91,"A: AR@100, IoU 0.50:0.95, positive images",0.42616033755274263,0.3886451983898792,0.4669822197612894
+masses,swin_positives,Swin-T · positives,91,"B: recall@0.5 FPPI, NMS 0.1, IoU>0.2, FPPI over whole TEST",0.6329113924050633,0.5555555555555556,0.704360275809232
+masses,swin_positives,Swin-T · positives,91,"B: recall@0.5 FPPI, NMS 0.1, IoU>0.2, FPPI over positive images",0.6455696202531646,0.5634543486816214,0.7226774013536866
+masses,swin_positives,Swin-T · positives,91,"B: recall@1 FPPI, NMS 0.1, IoU>0.2, FPPI over whole TEST",0.7046413502109705,0.6341408972125435,0.7764794243877808
+masses,swin_positives,Swin-T · positives,91,"B: recall@1 FPPI, NMS 0.1, IoU>0.2, FPPI over positive images",0.7130801687763713,0.6370784457478006,0.7807719123505976
+masses,swin_positives,Swin-T · positives,91,"B: recall@2 FPPI, NMS 0.1, IoU>0.2, FPPI over whole TEST",0.7679324894514767,0.7058823529411765,0.8339924949192683
+masses,swin_positives,Swin-T · positives,91,"B: recall@2 FPPI, NMS 0.1, IoU>0.2, FPPI over positive images",0.7679324894514767,0.7022838448356441,0.8341019284949877
+masses,swin_positives,Swin-T · positives,91,"C: TPR@1 FPPI, standard protocol (check)",0.6751054852320675,0.604067697563607,0.7479674796747967
+masses,vit_full,ViT-S · full,11,"A: mAP50, mass/lesion-positive images (COCO)",0.26203579963297446,0.2134402069155691,0.32699366299274707
+masses,vit_full,ViT-S · full,11,"A: mAP50, whole TEST (COCO)",0.1724310483317016,0.12258609670343532,0.23535847681746144
+masses,vit_full,ViT-S · full,11,"A: AR@100, IoU 0.50:0.95, positive images",0.45358649789029537,0.41486645107198455,0.49184452305812887
+masses,vit_full,ViT-S · full,11,"B: recall@0.5 FPPI, NMS 0.1, IoU>0.2, FPPI over whole TEST",0.5316455696202531,0.4621819762387714,0.6092486565441627
+masses,vit_full,ViT-S · full,11,"B: recall@0.5 FPPI, NMS 0.1, IoU>0.2, FPPI over positive images",0.4978902953586498,0.41734658881788067,0.5822949787029815
+masses,vit_full,ViT-S · full,11,"B: recall@1 FPPI, NMS 0.1, IoU>0.2, FPPI over whole TEST",0.6708860759493671,0.604924704924705,0.7430979866154879
+masses,vit_full,ViT-S · full,11,"B: recall@1 FPPI, NMS 0.1, IoU>0.2, FPPI over positive images",0.6244725738396625,0.5450961806523557,0.7071444658944659
+masses,vit_full,ViT-S · full,11,"B: recall@2 FPPI, NMS 0.1, IoU>0.2, FPPI over whole TEST",0.759493670886076,0.7009217634764777,0.8215852896038197
+masses,vit_full,ViT-S · full,11,"B: recall@2 FPPI, NMS 0.1, IoU>0.2, FPPI over positive images",0.7341772151898734,0.6737202706396938,0.8033699813050832
+masses,vit_full,ViT-S · full,11,"C: TPR@1 FPPI, standard protocol (check)",0.5738396624472574,0.5056765772426419,0.6424887002535552
+masses,vit_4k,ViT-S · 4k,67,"A: mAP50, mass/lesion-positive images (COCO)",0.27599871198882625,0.22457866952442762,0.3517761322298393
+masses,vit_4k,ViT-S · 4k,67,"A: mAP50, whole TEST (COCO)",0.16344792494599494,0.11036168411478185,0.2291885972559233
+masses,vit_4k,ViT-S · 4k,67,"A: AR@100, IoU 0.50:0.95, positive images",0.29873417721518986,0.2596031746031746,0.33950457194372
+masses,vit_4k,ViT-S · 4k,67,"B: recall@0.5 FPPI, NMS 0.1, IoU>0.2, FPPI over whole TEST",0.5232067510548524,0.4487717379415947,0.6078568490333196
+masses,vit_4k,ViT-S · 4k,67,"B: recall@0.5 FPPI, NMS 0.1, IoU>0.2, FPPI over positive images",0.4767932489451477,0.40654110629891343,0.5627716504600927
+masses,vit_4k,ViT-S · 4k,67,"B: recall@1 FPPI, NMS 0.1, IoU>0.2, FPPI over whole TEST",0.620253164556962,0.5470068027210885,0.6975956744868036
+masses,vit_4k,ViT-S · 4k,67,"B: recall@1 FPPI, NMS 0.1, IoU>0.2, FPPI over positive images",0.5949367088607594,0.5258912964741823,0.6834307148952308
+masses,vit_4k,ViT-S · 4k,67,"B: recall@2 FPPI, NMS 0.1, IoU>0.2, FPPI over whole TEST",0.6497890295358649,0.5761857142857142,0.7268523617229564
+masses,vit_4k,ViT-S · 4k,67,"B: recall@2 FPPI, NMS 0.1, IoU>0.2, FPPI over positive images",0.6329113924050633,0.5639644860199922,0.7112588919700987
+masses,vit_4k,ViT-S · 4k,67,"C: TPR@1 FPPI, standard protocol (check)",0.5527426160337553,0.4756616118380825,0.6267461823439052
+masses,vit_positives,ViT-S · positives,96,"A: mAP50, mass/lesion-positive images (COCO)",0.31819519647059324,0.25819683768078616,0.40083878859594135
+masses,vit_positives,ViT-S · positives,96,"A: mAP50, whole TEST (COCO)",0.12289996652319653,0.0783991683915603,0.18554560656973773
+masses,vit_positives,ViT-S · positives,96,"A: AR@100, IoU 0.50:0.95, positive images",0.29113924050632917,0.2553010369519692,0.3280392135750894
+masses,vit_positives,ViT-S · positives,96,"B: recall@0.5 FPPI, NMS 0.1, IoU>0.2, FPPI over whole TEST",0.4936708860759494,0.42259130420680485,0.5719591521496611
+masses,vit_positives,ViT-S · positives,96,"B: recall@0.5 FPPI, NMS 0.1, IoU>0.2, FPPI over positive images",0.5232067510548524,0.4468550884955752,0.6136487154150198
+masses,vit_positives,ViT-S · positives,96,"B: recall@1 FPPI, NMS 0.1, IoU>0.2, FPPI over whole TEST",0.5822784810126582,0.5169056753136037,0.6599049214784264
+masses,vit_positives,ViT-S · positives,96,"B: recall@1 FPPI, NMS 0.1, IoU>0.2, FPPI over positive images",0.6286919831223629,0.5458141111424145,0.6982089966679007
+masses,vit_positives,ViT-S · positives,96,"B: recall@2 FPPI, NMS 0.1, IoU>0.2, FPPI over whole TEST",0.6708860759493671,0.6054733554557876,0.7368532560214094
+masses,vit_positives,ViT-S · positives,96,"B: recall@2 FPPI, NMS 0.1, IoU>0.2, FPPI over positive images",0.6962025316455697,0.6293067528735632,0.7723847179878048
+masses,vit_positives,ViT-S · positives,96,"C: TPR@1 FPPI, standard protocol (check)",0.5443037974683544,0.47726220538720543,0.6223951048951049
+masses_epochs_loss,swin_full,Swin-T · full,17,"A: mAP50, mass/lesion-positive images (COCO)",0.3182337194317635,0.27183083306774075,0.3804079087852954
+masses_epochs_loss,swin_full,Swin-T · full,17,"A: mAP50, whole TEST (COCO)",0.18917724373601597,0.13886131021374645,0.25726248274917307
+masses_epochs_loss,swin_full,Swin-T · full,17,"A: AR@100, IoU 0.50:0.95, positive images",0.5109704641350211,0.4759788764385221,0.5457670180515363
+masses_epochs_loss,swin_full,Swin-T · full,17,"B: recall@0.5 FPPI, NMS 0.1, IoU>0.2, FPPI over whole TEST",0.5358649789029536,0.46224600870827287,0.6136525974025974
+masses_epochs_loss,swin_full,Swin-T · full,17,"B: recall@0.5 FPPI, NMS 0.1, IoU>0.2, FPPI over positive images",0.5274261603375527,0.4511582307341541,0.6036965108624095
+masses_epochs_loss,swin_full,Swin-T · full,17,"B: recall@1 FPPI, NMS 0.1, IoU>0.2, FPPI over whole TEST",0.620253164556962,0.5441095963933018,0.691707114624506
+masses_epochs_loss,swin_full,Swin-T · full,17,"B: recall@1 FPPI, NMS 0.1, IoU>0.2, FPPI over positive images",0.5991561181434599,0.5260869565217391,0.6753246753246753
+masses_epochs_loss,swin_full,Swin-T · full,17,"B: recall@2 FPPI, NMS 0.1, IoU>0.2, FPPI over whole TEST",0.7046413502109705,0.6417656861324446,0.7777777777777778
+masses_epochs_loss,swin_full,Swin-T · full,17,"B: recall@2 FPPI, NMS 0.1, IoU>0.2, FPPI over positive images",0.70042194092827,0.6278937129719693,0.7642660953636563
+masses_epochs_loss,swin_full,Swin-T · full,17,"C: TPR@1 FPPI, standard protocol (check)",0.5780590717299579,0.5,0.6560572864321608
+masses_epochs_loss,swin_4k,Swin-T · 4k,60,"A: mAP50, mass/lesion-positive images (COCO)",0.4131124163163651,0.3414894003047975,0.5034799493485635
+masses_epochs_loss,swin_4k,Swin-T · 4k,60,"A: mAP50, whole TEST (COCO)",0.23407768123099534,0.17015910341167656,0.3146785475377946
+masses_epochs_loss,swin_4k,Swin-T · 4k,60,"A: AR@100, IoU 0.50:0.95, positive images",0.39198312236286925,0.35021626908656195,0.4314756327387545
+masses_epochs_loss,swin_4k,Swin-T · 4k,60,"B: recall@0.5 FPPI, NMS 0.1, IoU>0.2, FPPI over whole TEST",0.5738396624472574,0.49749940219990435,0.6547955720749838
+masses_epochs_loss,swin_4k,Swin-T · 4k,60,"B: recall@0.5 FPPI, NMS 0.1, IoU>0.2, FPPI over positive images",0.5316455696202531,0.45759197063188317,0.6217930134057077
+masses_epochs_loss,swin_4k,Swin-T · 4k,60,"B: recall@1 FPPI, NMS 0.1, IoU>0.2, FPPI over whole TEST",0.6455696202531646,0.5706906016688625,0.7229605821314363
+masses_epochs_loss,swin_4k,Swin-T · 4k,60,"B: recall@1 FPPI, NMS 0.1, IoU>0.2, FPPI over positive images",0.620253164556962,0.5418321032858477,0.6993181818181817
+masses_epochs_loss,swin_4k,Swin-T · 4k,60,"B: recall@2 FPPI, NMS 0.1, IoU>0.2, FPPI over whole TEST",0.6962025316455697,0.632177652355036,0.773247237127622
+masses_epochs_loss,swin_4k,Swin-T · 4k,60,"B: recall@2 FPPI, NMS 0.1, IoU>0.2, FPPI over positive images",0.6877637130801688,0.6119141645856322,0.7606501182033096
+masses_epochs_loss,swin_4k,Swin-T · 4k,60,"C: TPR@1 FPPI, standard protocol (check)",0.6033755274261603,0.5230478087649403,0.6806395924720533
+masses_epochs_loss,swin_positives,Swin-T · positives,96,"A: mAP50, mass/lesion-positive images (COCO)",0.47282849041755526,0.39385058137638634,0.5620618000206593
+masses_epochs_loss,swin_positives,Swin-T · positives,96,"A: mAP50, whole TEST (COCO)",0.16509036593816573,0.12017267104184595,0.22907572600906673
+masses_epochs_loss,swin_positives,Swin-T · positives,96,"A: AR@100, IoU 0.50:0.95, positive images",0.4341772151898734,0.39292380850816305,0.4769609691383884
+masses_epochs_loss,swin_positives,Swin-T · positives,96,"B: recall@0.5 FPPI, NMS 0.1, IoU>0.2, FPPI over whole TEST",0.6286919831223629,0.5586588303052515,0.7081545064377682
+masses_epochs_loss,swin_positives,Swin-T · positives,96,"B: recall@0.5 FPPI, NMS 0.1, IoU>0.2, FPPI over positive images",0.6244725738396625,0.5462177959855329,0.7098990883973819
+masses_epochs_loss,swin_positives,Swin-T · positives,96,"B: recall@1 FPPI, NMS 0.1, IoU>0.2, FPPI over whole TEST",0.70042194092827,0.6340285934341003,0.7714660012476606
+masses_epochs_loss,swin_positives,Swin-T · positives,96,"B: recall@1 FPPI, NMS 0.1, IoU>0.2, FPPI over positive images",0.6962025316455697,0.6245036092709086,0.7658775666229796
+masses_epochs_loss,swin_positives,Swin-T · positives,96,"B: recall@2 FPPI, NMS 0.1, IoU>0.2, FPPI over whole TEST",0.7637130801687764,0.7048383059671607,0.8237551818353118
+masses_epochs_loss,swin_positives,Swin-T · positives,96,"B: recall@2 FPPI, NMS 0.1, IoU>0.2, FPPI over positive images",0.7552742616033755,0.6999796747967479,0.821981202209006
+masses_epochs_loss,swin_positives,Swin-T · positives,96,"C: TPR@1 FPPI, standard protocol (check)",0.6835443037974683,0.6150361300682456,0.75
+masses_epochs_loss,swin_positives_600ep,Swin-T · positives · 600 ep,342,"A: mAP50, mass/lesion-positive images (COCO)",0.37962199701529203,0.30182834599065356,0.4670000590939251
+masses_epochs_loss,swin_positives_600ep,Swin-T · positives · 600 ep,342,"A: mAP50, whole TEST (COCO)",0.16488504497100082,0.11401176217378599,0.23524199837556267
+masses_epochs_loss,swin_positives_600ep,Swin-T · positives · 600 ep,342,"A: AR@100, IoU 0.50:0.95, positive images",0.3856540084388186,0.34668902166629434,0.4267417260159196
+masses_epochs_loss,swin_positives_600ep,Swin-T · positives · 600 ep,342,"B: recall@0.5 FPPI, NMS 0.1, IoU>0.2, FPPI over whole TEST",0.5485232067510548,0.4731271777003484,0.6324304848369781
+masses_epochs_loss,swin_positives_600ep,Swin-T · positives · 600 ep,342,"B: recall@0.5 FPPI, NMS 0.1, IoU>0.2, FPPI over positive images",0.5485232067510548,0.46940256135259606,0.631976788841439
+masses_epochs_loss,swin_positives_600ep,Swin-T · positives · 600 ep,342,"B: recall@1 FPPI, NMS 0.1, IoU>0.2, FPPI over whole TEST",0.6118143459915611,0.5384529147982062,0.6866448428309168
+masses_epochs_loss,swin_positives_600ep,Swin-T · positives · 600 ep,342,"B: recall@1 FPPI, NMS 0.1, IoU>0.2, FPPI over positive images",0.5907172995780591,0.5197831211692598,0.6746080139372823
+masses_epochs_loss,swin_positives_600ep,Swin-T · positives · 600 ep,342,"B: recall@2 FPPI, NMS 0.1, IoU>0.2, FPPI over whole TEST",0.6582278481012658,0.5879483549083063,0.7281417790555108
+masses_epochs_loss,swin_positives_600ep,Swin-T · positives · 600 ep,342,"B: recall@2 FPPI, NMS 0.1, IoU>0.2, FPPI over positive images",0.6540084388185654,0.585705574912892,0.7260677692393362
+masses_epochs_loss,swin_positives_600ep,Swin-T · positives · 600 ep,342,"C: TPR@1 FPPI, standard protocol (check)",0.5780590717299579,0.5018122676579925,0.6561264822134387
+masses_epochs_loss,vit_full,ViT-S · full,18,"A: mAP50, mass/lesion-positive images (COCO)",0.2596977716060887,0.2112524191452039,0.3249686911675119
+masses_epochs_loss,vit_full,ViT-S · full,18,"A: mAP50, whole TEST (COCO)",0.16068563271903383,0.10875897347595144,0.22369016521129714
+masses_epochs_loss,vit_full,ViT-S · full,18,"A: AR@100, IoU 0.50:0.95, positive images",0.4037974683544303,0.3596896099024756,0.445057873477266
+masses_epochs_loss,vit_full,ViT-S · full,18,"B: recall@0.5 FPPI, NMS 0.1, IoU>0.2, FPPI over whole TEST",0.5780590717299579,0.5021631322264234,0.6550382296015483
+masses_epochs_loss,vit_full,ViT-S · full,18,"B: recall@0.5 FPPI, NMS 0.1, IoU>0.2, FPPI over positive images",0.569620253164557,0.4806793318185643,0.6440572052401746
+masses_epochs_loss,vit_full,ViT-S · full,18,"B: recall@1 FPPI, NMS 0.1, IoU>0.2, FPPI over whole TEST",0.6329113924050633,0.560783397471138,0.7081389553429027
+masses_epochs_loss,vit_full,ViT-S · full,18,"B: recall@1 FPPI, NMS 0.1, IoU>0.2, FPPI over positive images",0.6329113924050633,0.5611715065773145,0.7075551197795208
+masses_epochs_loss,vit_full,ViT-S · full,18,"B: recall@2 FPPI, NMS 0.1, IoU>0.2, FPPI over whole TEST",0.7088607594936709,0.634247848200313,0.7772930351179773
+masses_epochs_loss,vit_full,ViT-S · full,18,"B: recall@2 FPPI, NMS 0.1, IoU>0.2, FPPI over positive images",0.7046413502109705,0.634593621399177,0.7773303080916829
+masses_epochs_loss,vit_full,ViT-S · full,18,"C: TPR@1 FPPI, standard protocol (check)",0.5780590717299579,0.5082605539423721,0.6484967993582988
+masses_epochs_loss,vit_4k,ViT-S · 4k,68,"A: mAP50, mass/lesion-positive images (COCO)",0.2659802867995434,0.20814363335938454,0.3404052062778656
+masses_epochs_loss,vit_4k,ViT-S · 4k,68,"A: mAP50, whole TEST (COCO)",0.16494858610558527,0.11125589031669034,0.23236055505810616
+masses_epochs_loss,vit_4k,ViT-S · 4k,68,"A: AR@100, IoU 0.50:0.95, positive images",0.26118143459915616,0.22373508885199536,0.301893270710179
+masses_epochs_loss,vit_4k,ViT-S · 4k,68,"B: recall@0.5 FPPI, NMS 0.1, IoU>0.2, FPPI over whole TEST",0.4978902953586498,0.42509600180709284,0.5768039950062421
+masses_epochs_loss,vit_4k,ViT-S · 4k,68,"B: recall@0.5 FPPI, NMS 0.1, IoU>0.2, FPPI over positive images",0.4810126582278481,0.416329311322538,0.5595409498878086
+masses_epochs_loss,vit_4k,ViT-S · 4k,68,"B: recall@1 FPPI, NMS 0.1, IoU>0.2, FPPI over whole TEST",0.5527426160337553,0.479986301369863,0.631336405529954
+masses_epochs_loss,vit_4k,ViT-S · 4k,68,"B: recall@1 FPPI, NMS 0.1, IoU>0.2, FPPI over positive images",0.5358649789029536,0.47024190857524195,0.6097588318932516
+masses_epochs_loss,vit_4k,ViT-S · 4k,68,"B: recall@2 FPPI, NMS 0.1, IoU>0.2, FPPI over whole TEST",0.5907172995780591,0.5190698331919705,0.663558361503281
+masses_epochs_loss,vit_4k,ViT-S · 4k,68,"B: recall@2 FPPI, NMS 0.1, IoU>0.2, FPPI over positive images",0.5907172995780591,0.5190698331919705,0.6610237165535782
+masses_epochs_loss,vit_4k,ViT-S · 4k,68,"C: TPR@1 FPPI, standard protocol (check)",0.5232067510548524,0.4519710695499708,0.5990571472045909
+masses_epochs_loss,vit_positives,ViT-S · positives,97,"A: mAP50, mass/lesion-positive images (COCO)",0.3121035500958019,0.25043719091658007,0.3897546623045052
+masses_epochs_loss,vit_positives,ViT-S · positives,97,"A: mAP50, whole TEST (COCO)",0.11120005303824818,0.06533459640040103,0.17037476003118476
+masses_epochs_loss,vit_positives,ViT-S · positives,97,"A: AR@100, IoU 0.50:0.95, positive images",0.29662447257383967,0.2611747413737711,0.3343005477609071
+masses_epochs_loss,vit_positives,ViT-S · positives,97,"B: recall@0.5 FPPI, NMS 0.1, IoU>0.2, FPPI over whole TEST",0.48945147679324896,0.4151764656334232,0.5650924581584952
+masses_epochs_loss,vit_positives,ViT-S · positives,97,"B: recall@0.5 FPPI, NMS 0.1, IoU>0.2, FPPI over positive images",0.5485232067510548,0.4809440753045404,0.6431961146168195
+masses_epochs_loss,vit_positives,ViT-S · positives,97,"B: recall@1 FPPI, NMS 0.1, IoU>0.2, FPPI over whole TEST",0.5907172995780591,0.5201789201504411,0.6666666666666666
+masses_epochs_loss,vit_positives,ViT-S · positives,97,"B: recall@1 FPPI, NMS 0.1, IoU>0.2, FPPI over positive images",0.6286919831223629,0.5560317767125407,0.719691658185382
+masses_epochs_loss,vit_positives,ViT-S · positives,97,"B: recall@2 FPPI, NMS 0.1, IoU>0.2, FPPI over whole TEST",0.6751054852320675,0.6105352722772278,0.7511749247819629
+masses_epochs_loss,vit_positives,ViT-S · positives,97,"B: recall@2 FPPI, NMS 0.1, IoU>0.2, FPPI over positive images",0.7088607594936709,0.6398104265402843,0.7788215931533903
+masses_epochs_loss,vit_positives,ViT-S · positives,97,"C: TPR@1 FPPI, standard protocol (check)",0.5611814345991561,0.49380375636299806,0.6394888450682442
+masses_epochs_loss,vit_base_positives,ViT-B · positives,97,"A: mAP50, mass/lesion-positive images (COCO)",0.3370559178771781,0.2720179815054866,0.42055514400580385
+masses_epochs_loss,vit_base_positives,ViT-B · positives,97,"A: mAP50, whole TEST (COCO)",0.15446603496034522,0.09981461865504916,0.21871152379881384
+masses_epochs_loss,vit_base_positives,ViT-B · positives,97,"A: AR@100, IoU 0.50:0.95, positive images",0.28227848101265823,0.24347499533495057,0.32381211180124225
+masses_epochs_loss,vit_base_positives,ViT-B · positives,97,"B: recall@0.5 FPPI, NMS 0.1, IoU>0.2, FPPI over whole TEST",0.48945147679324896,0.41326425198178446,0.5625131302521008
+masses_epochs_loss,vit_base_positives,ViT-B · positives,97,"B: recall@0.5 FPPI, NMS 0.1, IoU>0.2, FPPI over positive images",0.540084388185654,0.4481103773584906,0.6196648216482165
+masses_epochs_loss,vit_base_positives,ViT-B · positives,97,"B: recall@1 FPPI, NMS 0.1, IoU>0.2, FPPI over whole TEST",0.5907172995780591,0.5179038084948342,0.6620511517615176
+masses_epochs_loss,vit_base_positives,ViT-B · positives,97,"B: recall@1 FPPI, NMS 0.1, IoU>0.2, FPPI over positive images",0.6371308016877637,0.5656085192697768,0.7099011000164939
+masses_epochs_loss,vit_base_positives,ViT-B · positives,97,"B: recall@2 FPPI, NMS 0.1, IoU>0.2, FPPI over whole TEST",0.6877637130801688,0.6198196122059759,0.7532093583776596
+masses_epochs_loss,vit_base_positives,ViT-B · positives,97,"B: recall@2 FPPI, NMS 0.1, IoU>0.2, FPPI over positive images",0.7088607594936709,0.6419707020453289,0.7788018433179723
+masses_epochs_loss,vit_base_positives,ViT-B · positives,97,"C: TPR@1 FPPI, standard protocol (check)",0.5485232067510548,0.4687247983870968,0.6227840909090908
+masses_epochs_tpr3,swin_full,Swin-T · full,13,"A: mAP50, mass/lesion-positive images (COCO)",0.34300096797186475,0.29637846637545123,0.4078570182025558
+masses_epochs_tpr3,swin_full,Swin-T · full,13,"A: mAP50, whole TEST (COCO)",0.19639814353899424,0.14294576378405408,0.2606335516557896
+masses_epochs_tpr3,swin_full,Swin-T · full,13,"A: AR@100, IoU 0.50:0.95, positive images",0.4919831223628693,0.45424089068825907,0.5286541897546082
+masses_epochs_tpr3,swin_full,Swin-T · full,13,"B: recall@0.5 FPPI, NMS 0.1, IoU>0.2, FPPI over whole TEST",0.6413502109704642,0.5648073476702509,0.7195737175981625
+masses_epochs_tpr3,swin_full,Swin-T · full,13,"B: recall@0.5 FPPI, NMS 0.1, IoU>0.2, FPPI over positive images",0.6371308016877637,0.5615330188679245,0.7162653562653563
+masses_epochs_tpr3,swin_full,Swin-T · full,13,"B: recall@1 FPPI, NMS 0.1, IoU>0.2, FPPI over whole TEST",0.6919831223628692,0.6209474243560891,0.7678028226911482
+masses_epochs_tpr3,swin_full,Swin-T · full,13,"B: recall@1 FPPI, NMS 0.1, IoU>0.2, FPPI over positive images",0.6919831223628692,0.6198057690452455,0.7692460317460318
+masses_epochs_tpr3,swin_full,Swin-T · full,13,"B: recall@2 FPPI, NMS 0.1, IoU>0.2, FPPI over whole TEST",0.7468354430379747,0.6799715447154472,0.8137767838568754
+masses_epochs_tpr3,swin_full,Swin-T · full,13,"B: recall@2 FPPI, NMS 0.1, IoU>0.2, FPPI over positive images",0.7426160337552743,0.6751960784313726,0.8115260654168778
+masses_epochs_tpr3,swin_full,Swin-T · full,13,"C: TPR@1 FPPI, standard protocol (check)",0.6455696202531646,0.5690076953806691,0.7294722274056105
+masses_epochs_tpr3,swin_4k,Swin-T · 4k,12,"A: mAP50, mass/lesion-positive images (COCO)",0.4469904421468416,0.38053043142135456,0.5216085827030409
+masses_epochs_tpr3,swin_4k,Swin-T · 4k,12,"A: mAP50, whole TEST (COCO)",0.22439378316199687,0.16976903797137607,0.29223041452248383
+masses_epochs_tpr3,swin_4k,Swin-T · 4k,12,"A: AR@100, IoU 0.50:0.95, positive images",0.5,0.4603562513765509,0.5365668103033685
+masses_epochs_tpr3,swin_4k,Swin-T · 4k,12,"B: recall@0.5 FPPI, NMS 0.1, IoU>0.2, FPPI over whole TEST",0.6455696202531646,0.5746577540106952,0.7137394957983193
+masses_epochs_tpr3,swin_4k,Swin-T · 4k,12,"B: recall@0.5 FPPI, NMS 0.1, IoU>0.2, FPPI over positive images",0.6371308016877637,0.5657751716247139,0.7106448522738732
+masses_epochs_tpr3,swin_4k,Swin-T · 4k,12,"B: recall@1 FPPI, NMS 0.1, IoU>0.2, FPPI over whole TEST",0.729957805907173,0.6654236207245182,0.8026744851258582
+masses_epochs_tpr3,swin_4k,Swin-T · 4k,12,"B: recall@1 FPPI, NMS 0.1, IoU>0.2, FPPI over positive images",0.7215189873417721,0.643116038236856,0.7941337015155406
+masses_epochs_tpr3,swin_4k,Swin-T · 4k,12,"B: recall@2 FPPI, NMS 0.1, IoU>0.2, FPPI over whole TEST",0.8016877637130801,0.7407056345444971,0.8706514303482588
+masses_epochs_tpr3,swin_4k,Swin-T · 4k,12,"B: recall@2 FPPI, NMS 0.1, IoU>0.2, FPPI over positive images",0.8016877637130801,0.7374835526315789,0.8738748531139835
+masses_epochs_tpr3,swin_4k,Swin-T · 4k,12,"C: TPR@1 FPPI, standard protocol (check)",0.6666666666666666,0.5981165944837018,0.7400018050541516
+masses_epochs_tpr3,swin_positives,Swin-T · positives,74,"A: mAP50, mass/lesion-positive images (COCO)",0.46728078675060264,0.3914093427720397,0.5608982194142563
+masses_epochs_tpr3,swin_positives,Swin-T · positives,74,"A: mAP50, whole TEST (COCO)",0.15704673406731878,0.11515746706523182,0.2203284962177732
+masses_epochs_tpr3,swin_positives,Swin-T · positives,74,"A: AR@100, IoU 0.50:0.95, positive images",0.43670886075949367,0.39619086078814014,0.478513149529896
+masses_epochs_tpr3,swin_positives,Swin-T · positives,74,"B: recall@0.5 FPPI, NMS 0.1, IoU>0.2, FPPI over whole TEST",0.6329113924050633,0.5599867841409693,0.7063943388514204
+masses_epochs_tpr3,swin_positives,Swin-T · positives,74,"B: recall@0.5 FPPI, NMS 0.1, IoU>0.2, FPPI over positive images",0.6329113924050633,0.555055824073909,0.7104166666666666
+masses_epochs_tpr3,swin_positives,Swin-T · positives,74,"B: recall@1 FPPI, NMS 0.1, IoU>0.2, FPPI over whole TEST",0.7130801687763713,0.6482213438735178,0.7809722222222222
+masses_epochs_tpr3,swin_positives,Swin-T · positives,74,"B: recall@1 FPPI, NMS 0.1, IoU>0.2, FPPI over positive images",0.7088607594936709,0.6320297861342637,0.7727272727272727
+masses_epochs_tpr3,swin_positives,Swin-T · positives,74,"B: recall@2 FPPI, NMS 0.1, IoU>0.2, FPPI over whole TEST",0.7552742616033755,0.6964875638971542,0.8192107412701654
+masses_epochs_tpr3,swin_positives,Swin-T · positives,74,"B: recall@2 FPPI, NMS 0.1, IoU>0.2, FPPI over positive images",0.7552742616033755,0.6960764705882353,0.8226043643263757
+masses_epochs_tpr3,swin_positives,Swin-T · positives,74,"C: TPR@1 FPPI, standard protocol (check)",0.6835443037974683,0.6194324430479182,0.7479912364058705
+masses_epochs_tpr3,swin_positives_600ep,Swin-T · positives · 600 ep,70,"A: mAP50, mass/lesion-positive images (COCO)",0.4723013074396121,0.39892776323522705,0.563497593482209
+masses_epochs_tpr3,swin_positives_600ep,Swin-T · positives · 600 ep,70,"A: mAP50, whole TEST (COCO)",0.178905239373197,0.1333298427612703,0.24742483132870455
+masses_epochs_tpr3,swin_positives_600ep,Swin-T · positives · 600 ep,70,"A: AR@100, IoU 0.50:0.95, positive images",0.430801687763713,0.39226720647773283,0.4713759092346616
+masses_epochs_tpr3,swin_positives_600ep,Swin-T · positives · 600 ep,70,"B: recall@0.5 FPPI, NMS 0.1, IoU>0.2, FPPI over whole TEST",0.620253164556962,0.5378321425043627,0.6976835385316917
+masses_epochs_tpr3,swin_positives_600ep,Swin-T · positives · 600 ep,70,"B: recall@0.5 FPPI, NMS 0.1, IoU>0.2, FPPI over positive images",0.6160337552742616,0.5319015401050476,0.6975023342670401
+masses_epochs_tpr3,swin_positives_600ep,Swin-T · positives · 600 ep,70,"B: recall@1 FPPI, NMS 0.1, IoU>0.2, FPPI over whole TEST",0.70042194092827,0.6262086589312496,0.7685757473967081
+masses_epochs_tpr3,swin_positives_600ep,Swin-T · positives · 600 ep,70,"B: recall@1 FPPI, NMS 0.1, IoU>0.2, FPPI over positive images",0.70042194092827,0.6144867498293303,0.7660817519165514
+masses_epochs_tpr3,swin_positives_600ep,Swin-T · positives · 600 ep,70,"B: recall@2 FPPI, NMS 0.1, IoU>0.2, FPPI over whole TEST",0.759493670886076,0.701945701357466,0.8186058561272442
+masses_epochs_tpr3,swin_positives_600ep,Swin-T · positives · 600 ep,70,"B: recall@2 FPPI, NMS 0.1, IoU>0.2, FPPI over positive images",0.7552742616033755,0.6954444983557065,0.8111989459815546
+masses_epochs_tpr3,swin_positives_600ep,Swin-T · positives · 600 ep,70,"C: TPR@1 FPPI, standard protocol (check)",0.6751054852320675,0.6015739461508803,0.7489382561535252
+masses_epochs_tpr3,vit_full,ViT-S · full,10,"A: mAP50, mass/lesion-positive images (COCO)",0.24195392843672997,0.19759749989052885,0.2992509346642147
+masses_epochs_tpr3,vit_full,ViT-S · full,10,"A: mAP50, whole TEST (COCO)",0.12609942290553147,0.08186946537751438,0.18117714058666254
+masses_epochs_tpr3,vit_full,ViT-S · full,10,"A: AR@100, IoU 0.50:0.95, positive images",0.45232067510548524,0.4152793652189204,0.4909208463949843
+masses_epochs_tpr3,vit_full,ViT-S · full,10,"B: recall@0.5 FPPI, NMS 0.1, IoU>0.2, FPPI over whole TEST",0.5147679324894515,0.4479127798507463,0.598439186218474
+masses_epochs_tpr3,vit_full,ViT-S · full,10,"B: recall@0.5 FPPI, NMS 0.1, IoU>0.2, FPPI over positive images",0.5147679324894515,0.4426110960574448,0.6044722222222222
+masses_epochs_tpr3,vit_full,ViT-S · full,10,"B: recall@1 FPPI, NMS 0.1, IoU>0.2, FPPI over whole TEST",0.5991561181434599,0.5298397717295873,0.6768575747396708
+masses_epochs_tpr3,vit_full,ViT-S · full,10,"B: recall@1 FPPI, NMS 0.1, IoU>0.2, FPPI over positive images",0.5991561181434599,0.5260758082497212,0.677572043892934
+masses_epochs_tpr3,vit_full,ViT-S · full,10,"B: recall@2 FPPI, NMS 0.1, IoU>0.2, FPPI over whole TEST",0.70042194092827,0.628099173553719,0.7738740775004731
+masses_epochs_tpr3,vit_full,ViT-S · full,10,"B: recall@2 FPPI, NMS 0.1, IoU>0.2, FPPI over positive images",0.6962025316455697,0.6201180888607366,0.7696164554531489
+masses_epochs_tpr3,vit_full,ViT-S · full,10,"C: TPR@1 FPPI, standard protocol (check)",0.540084388185654,0.4652124709250313,0.6195719547251167
+masses_epochs_tpr3,vit_4k,ViT-S · 4k,9,"A: mAP50, mass/lesion-positive images (COCO)",0.3044365712484516,0.26006809127142533,0.3635019257904456
+masses_epochs_tpr3,vit_4k,ViT-S · 4k,9,"A: mAP50, whole TEST (COCO)",0.15645053532179212,0.1108891335566049,0.21035312545085616
+masses_epochs_tpr3,vit_4k,ViT-S · 4k,9,"A: AR@100, IoU 0.50:0.95, positive images",0.43080168776371314,0.3930640510948905,0.4707464157706093
+masses_epochs_tpr3,vit_4k,ViT-S · 4k,9,"B: recall@0.5 FPPI, NMS 0.1, IoU>0.2, FPPI over whole TEST",0.5822784810126582,0.5121902439024391,0.6608756038647342
+masses_epochs_tpr3,vit_4k,ViT-S · 4k,9,"B: recall@0.5 FPPI, NMS 0.1, IoU>0.2, FPPI over positive images",0.5822784810126582,0.5135109247178212,0.6694155133317695
+masses_epochs_tpr3,vit_4k,ViT-S · 4k,9,"B: recall@1 FPPI, NMS 0.1, IoU>0.2, FPPI over whole TEST",0.6540084388185654,0.5843067226890757,0.7284723630831642
+masses_epochs_tpr3,vit_4k,ViT-S · 4k,9,"B: recall@1 FPPI, NMS 0.1, IoU>0.2, FPPI over positive images",0.6666666666666666,0.5906879418092409,0.7444017746398245
+masses_epochs_tpr3,vit_4k,ViT-S · 4k,9,"B: recall@2 FPPI, NMS 0.1, IoU>0.2, FPPI over whole TEST",0.7215189873417721,0.6556444137760568,0.7935371517027864
+masses_epochs_tpr3,vit_4k,ViT-S · 4k,9,"B: recall@2 FPPI, NMS 0.1, IoU>0.2, FPPI over positive images",0.729957805907173,0.6592575984055804,0.797175910865322
+masses_epochs_tpr3,vit_4k,ViT-S · 4k,9,"C: TPR@1 FPPI, standard protocol (check)",0.5991561181434599,0.525402889691581,0.6789057721712538
+masses_epochs_tpr3,vit_positives,ViT-S · positives,7,"A: mAP50, mass/lesion-positive images (COCO)",0.31701561900982383,0.2605752858610658,0.40065839095038003
+masses_epochs_tpr3,vit_positives,ViT-S · positives,7,"A: mAP50, whole TEST (COCO)",0.08395406586977637,0.055182078908198456,0.12888828020618967
+masses_epochs_tpr3,vit_positives,ViT-S · positives,7,"A: AR@100, IoU 0.50:0.95, positive images",0.43333333333333324,0.3984978846183758,0.4722474876314162
+masses_epochs_tpr3,vit_positives,ViT-S · positives,7,"B: recall@0.5 FPPI, NMS 0.1, IoU>0.2, FPPI over whole TEST",0.5527426160337553,0.4877956857458022,0.6270376258611553
+masses_epochs_tpr3,vit_positives,ViT-S · positives,7,"B: recall@0.5 FPPI, NMS 0.1, IoU>0.2, FPPI over positive images",0.5907172995780591,0.5141060078692494,0.670722385339678
+masses_epochs_tpr3,vit_positives,ViT-S · positives,7,"B: recall@1 FPPI, NMS 0.1, IoU>0.2, FPPI over whole TEST",0.6540084388185654,0.5814567168720524,0.7293615581290419
+masses_epochs_tpr3,vit_positives,ViT-S · positives,7,"B: recall@1 FPPI, NMS 0.1, IoU>0.2, FPPI over positive images",0.70042194092827,0.6243571203714634,0.7703653481273717
+masses_epochs_tpr3,vit_positives,ViT-S · positives,7,"B: recall@2 FPPI, NMS 0.1, IoU>0.2, FPPI over whole TEST",0.7552742616033755,0.6918843990046522,0.8227473262032086
+masses_epochs_tpr3,vit_positives,ViT-S · positives,7,"B: recall@2 FPPI, NMS 0.1, IoU>0.2, FPPI over positive images",0.7763713080168776,0.7019351291918636,0.8467594515995015
+masses_epochs_tpr3,vit_positives,ViT-S · positives,7,"C: TPR@1 FPPI, standard protocol (check)",0.5864978902953587,0.5226309642976309,0.6608417869683963
+masses_epochs_tpr3,vit_base_positives,ViT-B · positives,8,"A: mAP50, mass/lesion-positive images (COCO)",0.32389744907676166,0.27133819085313,0.3919923705228708
+masses_epochs_tpr3,vit_base_positives,ViT-B · positives,8,"A: mAP50, whole TEST (COCO)",0.1170025449264739,0.08211775011383768,0.16730935617709147
+masses_epochs_tpr3,vit_base_positives,ViT-B · positives,8,"A: AR@100, IoU 0.50:0.95, positive images",0.41350210970464146,0.3750964259609798,0.45484113249342384
+masses_epochs_tpr3,vit_base_positives,ViT-B · positives,8,"B: recall@0.5 FPPI, NMS 0.1, IoU>0.2, FPPI over whole TEST",0.5611814345991561,0.492518962564228,0.6507196020353915
+masses_epochs_tpr3,vit_base_positives,ViT-B · positives,8,"B: recall@0.5 FPPI, NMS 0.1, IoU>0.2, FPPI over positive images",0.6118143459915611,0.528669281018557,0.7156198078451202
+masses_epochs_tpr3,vit_base_positives,ViT-B · positives,8,"B: recall@1 FPPI, NMS 0.1, IoU>0.2, FPPI over whole TEST",0.6666666666666666,0.5932583594901031,0.7419681778552746
+masses_epochs_tpr3,vit_base_positives,ViT-B · positives,8,"B: recall@1 FPPI, NMS 0.1, IoU>0.2, FPPI over positive images",0.6877637130801688,0.6125914149443561,0.766706008583691
+masses_epochs_tpr3,vit_base_positives,ViT-B · positives,8,"B: recall@2 FPPI, NMS 0.1, IoU>0.2, FPPI over whole TEST",0.7468354430379747,0.6846052631578947,0.817351598173516
+masses_epochs_tpr3,vit_base_positives,ViT-B · positives,8,"B: recall@2 FPPI, NMS 0.1, IoU>0.2, FPPI over positive images",0.7721518987341772,0.7088607594936709,0.842135580887703
+masses_epochs_tpr3,vit_base_positives,ViT-B · positives,8,"C: TPR@1 FPPI, standard protocol (check)",0.5991561181434599,0.5231352880658436,0.679828947368421

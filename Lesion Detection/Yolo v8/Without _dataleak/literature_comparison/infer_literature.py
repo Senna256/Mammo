@@ -13,7 +13,7 @@ script (imported as a module) and writes two prediction files for the same forwa
     predictions_nms010.csv   NMS IoU 0.10, at most 100 boxes per image
 plus ground_truth.csv and meta.json, in literature_comparison/outputs/<set>/<experiment>/.
 
-Usage: python infer_literature.py <path to eval_*.py> <set: lesions|masses> [--batch 8 --workers 16]
+Usage: python infer_literature.py <path to eval_*.py> <set> [--checkpoint F --name N --device cuda:0]
 """
 import argparse
 import contextlib
@@ -36,9 +36,13 @@ NMS_SETTINGS = {"nms070": 0.70, "nms010": 0.10}
 
 parser = argparse.ArgumentParser()
 parser.add_argument("eval_script", type=Path)
-parser.add_argument("set", choices=["lesions", "masses"])
+parser.add_argument("set", help="output set name: lesions, masses, or e.g. masses_epochs_loss")
 parser.add_argument("--batch", type=int, default=8)
 parser.add_argument("--workers", type=int, default=16)
+parser.add_argument("--checkpoint", type=Path, default=None,
+                    help="checkpoint file (default: best.pt of the eval script's CHECKPOINT_DIR)")
+parser.add_argument("--name", default=None, help="output folder name (default: the eval script's EXPERIMENT)")
+parser.add_argument("--device", default=None, help="e.g. cuda:0 (default: the eval script's DEVICE)")
 args = parser.parse_args()
 
 script = args.eval_script.resolve()
@@ -47,13 +51,15 @@ spec = importlib.util.spec_from_file_location("eval_module", script)
 ev = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(ev)
 
-out_dir = HERE / "outputs" / args.set / ev.EXPERIMENT
+if args.device:
+    ev.DEVICE = torch.device(args.device)
+out_dir = HERE / "outputs" / args.set / (args.name or ev.EXPERIMENT)
 out_dir.mkdir(parents=True, exist_ok=True)
 with contextlib.redirect_stdout(io.StringIO()):
     _, _, test_records = ev.build_dataset_records()
-checkpoint_path = ev.CHECKPOINT_DIR / "best.pt"
+checkpoint_path = args.checkpoint.resolve() if args.checkpoint else ev.CHECKPOINT_DIR / "best.pt"
 model, checkpoint = ev.load_model(checkpoint_path)
-print(f"[{args.set}/{ev.EXPERIMENT}] {checkpoint_path} (epoch {checkpoint.get('epoch')}) | "
+print(f"[{args.set}/{args.name or ev.EXPERIMENT}] {checkpoint_path} (epoch {checkpoint.get('epoch')}) | "
       f"TEST images {len(test_records):,}", flush=True)
 
 loader = DataLoader(ev.VindrDataset(test_records, ev.IMG_SIZE), batch_size=args.batch, shuffle=False,
@@ -81,11 +87,11 @@ for key in NMS_SETTINGS:
         out_dir / f"predictions_{key}.csv", index=False)
 pd.DataFrame(gt_rows, columns=["image_id", "x1", "y1", "x2", "y2"]).to_csv(out_dir / "ground_truth.csv", index=False)
 (out_dir / "meta.json").write_text(json.dumps({
-    "set": args.set, "experiment": ev.EXPERIMENT, "label": ev.EXPERIMENT_LABEL,
+    "set": args.set, "experiment": args.name or ev.EXPERIMENT, "label": ev.EXPERIMENT_LABEL,
     "evaluation_script": str(script), "checkpoint": str(checkpoint_path),
     "checkpoint_epoch": checkpoint.get("epoch"), "img_size": ev.IMG_SIZE,
     "test_images": len(test_records), "csv_gt_boxes": sum(len(r["boxes"]) for r in test_records),
     "gt_boxes_after_preprocessing": len(gt_rows), "max_detections": MAX_DETECTIONS,
     "nms_settings": NMS_SETTINGS, "conf_threshold": ev.CONF_THRESHOLD,
     "inference_seconds": round(time.time() - start, 1)}, indent=2))
-print(f"[{args.set}/{ev.EXPERIMENT}] done in {(time.time() - start) / 60:.1f} min -> {out_dir}", flush=True)
+print(f"[{args.set}/{args.name or ev.EXPERIMENT}] done in {(time.time() - start) / 60:.1f} min -> {out_dir}", flush=True)
