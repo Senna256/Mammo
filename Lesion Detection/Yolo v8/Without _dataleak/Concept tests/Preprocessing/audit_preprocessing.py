@@ -142,6 +142,9 @@ def main():
     parser.add_argument("--workers", type=int, default=48)
     parser.add_argument("--variant", choices=["current", "bgfix"], default="current",
                         help="bgfix: subtract the background before windowing (background_fix.py)")
+    parser.add_argument("--window", default=None,
+                        help="another windowing method (windowing_variants.py); outputs/window_<method>/")
+    parser.add_argument("--positives-only", action="store_true", help="only the mass-positive images")
     args = parser.parse_args()
 
     global OUT_DIR, PREVIEW_DIR
@@ -149,6 +152,11 @@ def main():
         from background_fix import preprocess_dicom_bgfix
         tr.preprocess_dicom = preprocess_dicom_bgfix  # the workers are forked after this line
         OUT_DIR = HERE / "outputs" / "bgfix"
+        PREVIEW_DIR = OUT_DIR / "previews"
+    if args.window:
+        from windowing_variants import make_preprocess
+        tr.preprocess_dicom = make_preprocess(args.window)  # the workers are forked after this line
+        OUT_DIR = HERE / "outputs" / f"window_{args.window}"
         PREVIEW_DIR = OUT_DIR / "previews"
 
     OUT_DIR.mkdir(parents=True, exist_ok=True)
@@ -164,6 +172,8 @@ def main():
     jobs = []
     for split, records in (("train", train), ("val", val), ("test", test)):
         for r in records[:args.limit]:
+            if args.positives_only and not r["boxes"]:
+                continue
             jobs.append((split, r, meta.get(r["image_id"], {})))
     print(f"Images: {len(jobs):,}", flush=True)
 
