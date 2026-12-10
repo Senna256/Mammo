@@ -154,8 +154,14 @@ def main():
         OUT_DIR = HERE / "outputs" / "bgfix"
         PREVIEW_DIR = OUT_DIR / "previews"
     if args.window:
-        from windowing_variants import make_preprocess
-        tr.preprocess_dicom = make_preprocess(args.window)  # the workers are forked after this line
+        from windowing_variants import VARIANTS, make_combo, make_preprocess, make_variant
+        # a mammo_prep method (LINEAR), a "<method>__<VOI function>" pair, or one of the VARIANTS
+        if "__" in args.window:
+            tr.preprocess_dicom = make_combo(args.window)  # the workers are forked after this line
+        elif args.window in VARIANTS:
+            tr.preprocess_dicom = make_variant(args.window)
+        else:
+            tr.preprocess_dicom = make_preprocess(args.window)
         OUT_DIR = HERE / "outputs" / f"window_{args.window}"
         PREVIEW_DIR = OUT_DIR / "previews"
 
