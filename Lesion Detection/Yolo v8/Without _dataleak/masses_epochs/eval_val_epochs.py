@@ -88,8 +88,13 @@ for path in tqdm(checkpoints, desc="Epochs", unit="epoch", dynamic_ncols=True):
             output = model(images)
         decoded = (output[0] if isinstance(output, (tuple, list)) else output).float()
         # Same post-processing as the TEST evaluation (NMS 0.70, at most 10 boxes per image).
-        for image_id, det in zip(image_ids, non_max_suppression(
-                decoded, conf_thres=ev.CONF_THRESHOLD, iou_thres=ev.NMS_IOU_THRESHOLD, max_det=ev.MAX_DETECTIONS)):
+        # YOLO12-L's eval script defines run_nms (same NMS on its top-K candidates, see PRE_NMS_TOP_K there).
+        if hasattr(ev, "run_nms"):
+            detections = ev.run_nms(decoded)
+        else:
+            detections = non_max_suppression(decoded, conf_thres=ev.CONF_THRESHOLD, iou_thres=ev.NMS_IOU_THRESHOLD,
+                                             max_det=ev.MAX_DETECTIONS)
+        for image_id, det in zip(image_ids, detections):
             for x1, y1, x2, y2, conf, _ in det.cpu().numpy().tolist():
                 rows.append((image_id, conf, x1, y1, x2, y2))
     predictions = pd.DataFrame(rows, columns=["image_id", "confidence", "x1", "y1", "x2", "y2"])
