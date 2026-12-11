@@ -245,6 +245,10 @@ def generate(preprocess):
                 t = sub(t, 'weights/yolo12s.pt")', 'weights/yolo12l.pt")')
                 e = sub(e, 'MODEL_DESCRIPTION = "YOLO12-s"\nMODEL_NAME = "yolo12s"', 'MODEL_DESCRIPTION = "YOLO12-L"\nMODEL_NAME = "yolo12l"')
                 e = sub(e, 'weights/yolo12s.pt")', 'weights/yolo12l.pt")')
+                e = sub(e, '# Detections. CONF_THRESHOLD = 0: no confidence floor, the ranking alone decides (see docstring).\nCONF_THRESHOLD = 0.0',
+                        '# Detections. CONF_THRESHOLD = 0.001 (Ultralytics default): with 0, YOLO12-L gives every one of the 21,504\n# candidates a non-zero score, Ultralytics NMS exceeds its time limit and leaves the rest of the batch\n# without detections. Checked on Swin-T positives VAL: TPR at 0.25-2 FPPI identical, AP changes by 0.0001.\nCONF_THRESHOLD = 0.001')
+                e = sub(e, 'MAX_DETECTIONS boxes per image. No confidence floor (CONF_THRESHOLD = 0): every image',
+                        'MAX_DETECTIONS boxes per image. Confidence floor 0.001 only to keep NMS fast (see CONF_THRESHOLD): every image')
             if model == "vit_frcnn":
                 t = vit_to_frcnn(t, frcnn_train, is_train=True)
                 e = vit_to_frcnn(e, frcnn_train, is_train=False)
