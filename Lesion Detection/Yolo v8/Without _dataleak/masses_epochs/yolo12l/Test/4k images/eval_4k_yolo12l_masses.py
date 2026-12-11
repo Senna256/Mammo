@@ -28,7 +28,7 @@ The YOLOv8 Detect head scores every position of its three grids (21,504 per
 1024x1024 image), so a single lesion produces many overlapping boxes. Without
 NMS every duplicate of a correct box counts as a false positive, which makes
 FPPI, precision and AP meaningless. NMS IoU 0.70 (Ultralytics default) and at most
-MAX_DETECTIONS boxes per image. Confidence floor 0.001 only to keep NMS fast (see CONF_THRESHOLD): every image
+MAX_DETECTIONS boxes per image. No confidence floor (CONF_THRESHOLD = 0): every image
 keeps its MAX_DETECTIONS highest-scoring boxes, so every FROC curve covers the same
 FPPI range. A floor only cuts the end of the ranking; the points it keeps are unchanged.
 
@@ -104,12 +104,17 @@ MODEL_DESCRIPTION = "YOLO12-L"
 MODEL_NAME = "yolo12l"  # Ultralytics model config (yolo12s.yaml)
 YOLO_WEIGHTS = Path("/home/enric/Mammo/weights/yolo12l.pt")  # COCO pretraining (Ultralytics release v8.4.0)
 
-# Detections. CONF_THRESHOLD = 0.001 (Ultralytics default): with 0, YOLO12-L gives every one of the 21,504
-# candidates a non-zero score, Ultralytics NMS exceeds its time limit and leaves the rest of the batch
-# without detections. Checked on Swin-T positives VAL: TPR at 0.25-2 FPPI identical, AP changes by 0.0001.
-CONF_THRESHOLD = 0.001
+# Detections. CONF_THRESHOLD = 0: no confidence floor, the ranking alone decides (see docstring).
+CONF_THRESHOLD = 0.0
 NMS_IOU_THRESHOLD = 0.70
 MAX_DETECTIONS = 10
+# YOLO12-L gives every one of its 21,504 candidates a non-zero score: Ultralytics NMS on all of them takes
+# ~25 s per image and stops at its time limit, leaving the rest of the batch without detections. Greedy NMS
+# keeps boxes in score order and each decision depends only on higher-scoring boxes, so the MAX_DETECTIONS
+# boxes kept from the PRE_NMS_TOP_K best candidates are exactly the ones kept from all candidates; if fewer
+# are kept, K grows up to all candidates. Same function and thresholds as the other models (CONF_THRESHOLD 0);
+# checked on VAL images: identical to NMS on all candidates.
+PRE_NMS_TOP_K = 100
 
 # Metrics.
 IOU_THRESHOLDS = [0.10, 0.15, 0.20, 0.25, 0.30, 0.40, 0.50, 0.55,
@@ -376,6 +381,23 @@ def image_key(dicom_path):
     return f"{path.parent.name}/{path.stem}"
 
 
+def run_nms(decoded):
+    """Ultralytics NMS (CONF_THRESHOLD, NMS_IOU_THRESHOLD, MAX_DETECTIONS) of each image on its top-K candidates."""
+    results = []
+    for pred in decoded.float():
+        k = PRE_NMS_TOP_K
+        while True:
+            k = min(k, pred.shape[1])
+            top = pred[4:].amax(0).topk(k).indices
+            det = non_max_suppression(pred[None, :, top], conf_thres=CONF_THRESHOLD, iou_thres=NMS_IOU_THRESHOLD,
+                                      max_det=MAX_DETECTIONS, max_time_img=3600)[0]
+            if len(det) == MAX_DETECTIONS or k == pred.shape[1]:
+                break
+            k *= 4
+        results.append(det)
+    return results
+
+
 def load_model(checkpoint_path):
     """The model in eval() mode with the checkpoint weights, and the checkpoint itself."""
     with contextlib.redirect_stdout(io.StringIO()):
@@ -411,8 +433,7 @@ def run_inference(checkpoint_name, batch_size, workers, limit, output_dir):
             output = model(images.to(DEVICE, non_blocking=True))
         # Eval-mode Detect returns (decoded predictions, raw head outputs).
         decoded = output[0] if isinstance(output, (tuple, list)) else output
-        detections = non_max_suppression(decoded.float(), conf_thres=CONF_THRESHOLD,
-                                         iou_thres=NMS_IOU_THRESHOLD, max_det=MAX_DETECTIONS)
+        detections = run_nms(decoded)
         for i, det in enumerate(detections):
             image_id = image_key(paths[i])
             for x1, y1, x2, y2, conf, _ in det.cpu().numpy().tolist():

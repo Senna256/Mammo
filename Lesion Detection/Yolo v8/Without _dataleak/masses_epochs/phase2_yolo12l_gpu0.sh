@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# YOLO12-L on the A40 after the NMS fix (CONF_THRESHOLD 0.001, 2026-12-11), one job at a time:
+# YOLO12-L on the A40 after the NMS fix (2026-12-11: CONF_THRESHOLD 0 as every model, NMS on the top-K candidates
+# with run_nms, identical to NMS on all candidates), one job at a time:
 #   1. VAL of every saved epoch of YOLO12-L positives again (the first VAL run lost detections to the NMS time limit);
 #   2. YOLO12-L 4k, 3. YOLO12-L full (train + VAL, with run_detector.sh).
 # These two jobs were taken off the shared phase2_queue.sh list. Run in tmux: ./phase2_yolo12l_gpu0.sh

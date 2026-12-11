@@ -245,10 +245,12 @@ def generate(preprocess):
                 t = sub(t, 'weights/yolo12s.pt")', 'weights/yolo12l.pt")')
                 e = sub(e, 'MODEL_DESCRIPTION = "YOLO12-s"\nMODEL_NAME = "yolo12s"', 'MODEL_DESCRIPTION = "YOLO12-L"\nMODEL_NAME = "yolo12l"')
                 e = sub(e, 'weights/yolo12s.pt")', 'weights/yolo12l.pt")')
-                e = sub(e, '# Detections. CONF_THRESHOLD = 0: no confidence floor, the ranking alone decides (see docstring).\nCONF_THRESHOLD = 0.0',
-                        '# Detections. CONF_THRESHOLD = 0.001 (Ultralytics default): with 0, YOLO12-L gives every one of the 21,504\n# candidates a non-zero score, Ultralytics NMS exceeds its time limit and leaves the rest of the batch\n# without detections. Checked on Swin-T positives VAL: TPR at 0.25-2 FPPI identical, AP changes by 0.0001.\nCONF_THRESHOLD = 0.001')
-                e = sub(e, 'MAX_DETECTIONS boxes per image. No confidence floor (CONF_THRESHOLD = 0): every image',
-                        'MAX_DETECTIONS boxes per image. Confidence floor 0.001 only to keep NMS fast (see CONF_THRESHOLD): every image')
+                e = sub(e, 'MAX_DETECTIONS = 10\n',
+                        'MAX_DETECTIONS = 10\n# YOLO12-L gives every one of its 21,504 candidates a non-zero score: Ultralytics NMS on all of them takes\n# ~25 s per image and stops at its time limit, leaving the rest of the batch without detections. Greedy NMS\n# keeps boxes in score order and each decision depends only on higher-scoring boxes, so the MAX_DETECTIONS\n# boxes kept from the PRE_NMS_TOP_K best candidates are exactly the ones kept from all candidates; if fewer\n# are kept, K grows up to all candidates. Same function and thresholds as the other models (CONF_THRESHOLD 0);\n# checked on VAL images: identical to NMS on all candidates.\nPRE_NMS_TOP_K = 100\n')
+                e = sub(e, '        detections = non_max_suppression(decoded.float(), conf_thres=CONF_THRESHOLD,\n                                         iou_thres=NMS_IOU_THRESHOLD, max_det=MAX_DETECTIONS)\n',
+                        '        detections = run_nms(decoded)\n')
+                e = sub(e, 'def load_model(checkpoint_path):\n',
+                        'def run_nms(decoded):\n    """Ultralytics NMS (CONF_THRESHOLD, NMS_IOU_THRESHOLD, MAX_DETECTIONS) of each image on its top-K candidates."""\n    results = []\n    for pred in decoded.float():\n        k = PRE_NMS_TOP_K\n        while True:\n            k = min(k, pred.shape[1])\n            top = pred[4:].amax(0).topk(k).indices\n            det = non_max_suppression(pred[None, :, top], conf_thres=CONF_THRESHOLD, iou_thres=NMS_IOU_THRESHOLD,\n                                      max_det=MAX_DETECTIONS, max_time_img=3600)[0]\n            if len(det) == MAX_DETECTIONS or k == pred.shape[1]:\n                break\n            k *= 4\n        results.append(det)\n    return results\n\n\ndef load_model(checkpoint_path):\n')
             if model == "vit_frcnn":
                 t = vit_to_frcnn(t, frcnn_train, is_train=True)
                 e = vit_to_frcnn(e, frcnn_train, is_train=False)
