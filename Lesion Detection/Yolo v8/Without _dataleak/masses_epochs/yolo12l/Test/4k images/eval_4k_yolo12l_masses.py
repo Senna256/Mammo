@@ -28,7 +28,7 @@ The YOLOv8 Detect head scores every position of its three grids (21,504 per
 1024x1024 image), so a single lesion produces many overlapping boxes. Without
 NMS every duplicate of a correct box counts as a false positive, which makes
 FPPI, precision and AP meaningless. NMS IoU 0.70 (Ultralytics default) and at most
-MAX_DETECTIONS boxes per image. No confidence floor (CONF_THRESHOLD = 0): every image
+MAX_DETECTIONS boxes per image. Confidence floor 0.001 only to keep NMS fast (see CONF_THRESHOLD): every image
 keeps its MAX_DETECTIONS highest-scoring boxes, so every FROC curve covers the same
 FPPI range. A floor only cuts the end of the ranking; the points it keeps are unchanged.
 
@@ -104,8 +104,10 @@ MODEL_DESCRIPTION = "YOLO12-L"
 MODEL_NAME = "yolo12l"  # Ultralytics model config (yolo12s.yaml)
 YOLO_WEIGHTS = Path("/home/enric/Mammo/weights/yolo12l.pt")  # COCO pretraining (Ultralytics release v8.4.0)
 
-# Detections. CONF_THRESHOLD = 0: no confidence floor, the ranking alone decides (see docstring).
-CONF_THRESHOLD = 0.0
+# Detections. CONF_THRESHOLD = 0.001 (Ultralytics default): with 0, YOLO12-L gives every one of the 21,504
+# candidates a non-zero score, Ultralytics NMS exceeds its time limit and leaves the rest of the batch
+# without detections. Checked on Swin-T positives VAL: TPR at 0.25-2 FPPI identical, AP changes by 0.0001.
+CONF_THRESHOLD = 0.001
 NMS_IOU_THRESHOLD = 0.70
 MAX_DETECTIONS = 10
 
