@@ -169,13 +169,15 @@ def plot(n_pos, n_neg, seed):
                 ax.text(x1, y1 - 6, f"{conf:.2f}", color=TP_COLOR if hit else FP_COLOR, fontsize=7)
             if row == 0:
                 ax.set_title(name, fontsize=9)
-            ax.set_xlabel(f"{len(p)} caixes · massa {'trobada' if found else ('no trobada' if len(g) else '—')}", fontsize=8)
+            n = len(p)
+            mass = ("trobada" if found else "no trobada") if len(g) else "sense massa"
+            ax.set_xlabel(f"{n} {'caixa' if n == 1 else 'caixes'} · {mass}", fontsize=8)
     handles = [Line2D([], [], color=GT_COLOR, ls="--", label="massa real"), Line2D([], [], color=TP_COLOR, label="encert (IoU ≥ 0,3)"),
                Line2D([], [], color=FP_COLOR, label="falsa alarma")]
-    fig.legend(handles=handles, loc="upper center", ncol=3, fontsize=9, frameon=False)
+    fig.tight_layout(rect=(0, 0, 1, 0.965))
     fig.suptitle("VAL, règim positives, època de loss de validació més baixa; cada model al seu punt d'1 falsa alarma per imatge",
-                 y=1.0, fontsize=10)
-    fig.tight_layout(rect=(0, 0, 1, 0.985))
+                 y=0.995, fontsize=11)
+    fig.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.5, 0.982), ncol=3, fontsize=10, frameon=False)
     path = OUT / "val_examples_positives.png"
     fig.savefig(path, dpi=130, bbox_inches="tight")
     print(path)
