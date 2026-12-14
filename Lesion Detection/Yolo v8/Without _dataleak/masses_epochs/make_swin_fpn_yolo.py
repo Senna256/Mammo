@@ -7,10 +7,10 @@ on the same three Swin stages) in front of the same YOLOv8 Detect head. The extr
 R-CNN FPN is left out: Detect works on the three strides 8 / 16 / 32. Everything else is copied unchanged from
 the Swin-T + YOLOv8 scripts (data, preprocessing, recipe, loss, evaluation protocol).
 
-    swin_fpn_yolo/Train/positives/train_swin_fpn_yolo_positives_masses.py
-        <- swin/Train/positives/train_swin_positives_masses.py
-    swin_fpn_yolo/Test/positives/eval_swin_fpn_yolo_positives_masses.py
-        <- ../masses/swin/Test/positives/eval_swin_positives_masses.py
+Three regimes, each from the Swin-T + YOLOv8 scripts of the same regime:
+    swin_fpn_yolo/Train/<regime>/train_..._masses.py   <- swin/Train/<regime>/train_..._swin_..._masses.py
+    swin_fpn_yolo/Test/<regime>/eval_..._masses.py     <- ../masses/swin/Test/<regime>/eval_..._swin_..._masses.py
+with <regime> = positives, "4k images", full_dataset (file names follow each regime's convention).
 
     python make_swin_fpn_yolo.py
 """
@@ -18,10 +18,11 @@ import re
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-TRAIN_SRC = HERE / "swin/Train/positives/train_swin_positives_masses.py"
-EVAL_SRC = HERE.parent / "masses/swin/Test/positives/eval_swin_positives_masses.py"
 MODEL = "swin_fpn_yolo"
-TRAIN_NAME, EVAL_NAME = f"train_{MODEL}_positives_masses.py", f"eval_{MODEL}_positives_masses.py"
+# regime: (folder, short name used in Test/outputs/<model>_<short>, file name stem of a model)
+REGIMES = {"positives": ("positives", "positives", lambda m: f"{m}_positives_masses.py"),
+           "4k": ("4k images", "4k", lambda m: f"4k_{m}_masses.py"),
+           "full": ("full_dataset", "full", lambda m: f"full_{m}_masses.py")}
 
 OLD_CLASS_START = "class SwinYOLO(nn.Module):"
 NEW_CLASS = '''class SwinYOLO(nn.Module):
@@ -80,24 +81,33 @@ def header(text, kind, source):
     return note + text
 
 
-def eval_paths(text):
+def eval_paths(text, folder, short, train_name):
     a = text.index("EXPERIMENTS_ROOT = Path(__file__)")
     b = text.index("\n", text.index("OUTPUT_DIR = ")) + 1
     new = (f'EXPERIMENTS_ROOT = Path(__file__).resolve().parents[3]  # Without _dataleak/masses_epochs/\n'
-           f'TRAIN_SCRIPT = EXPERIMENTS_ROOT / "{MODEL}" / "Train" / "positives" / "{TRAIN_NAME}"\n'
+           f'TRAIN_SCRIPT = EXPERIMENTS_ROOT / "{MODEL}" / "Train" / "{folder}" / "{train_name}"\n'
            f'CHECKPOINT_DIR = TRAIN_SCRIPT.parent / "outputs"\n'
-           f'OUTPUT_DIR = EXPERIMENTS_ROOT / "Test" / "outputs" / "{MODEL}_positives"\n')
+           f'OUTPUT_DIR = EXPERIMENTS_ROOT / "Test" / "outputs" / "{MODEL}_{short}"\n')
     text = text[:a] + new + text[b:]
     text, n = re.subn(r'EXPERIMENT = "[^"]*"\nEXPERIMENT_LABEL = "[^"]*"\n',
-                      f'EXPERIMENT = "{MODEL}_positives"\nEXPERIMENT_LABEL = "{MODEL} · positives"\n', text)
+                      f'EXPERIMENT = "{MODEL}_{short}"\nEXPERIMENT_LABEL = "{MODEL} · {short}"\n', text)
+    assert n == 1
     return text
 
 
 def main():
-    t = header(patch_model(TRAIN_SRC.read_text()), "training", TRAIN_SRC)
-    e = header(eval_paths(patch_model(EVAL_SRC.read_text())), "evaluation", EVAL_SRC)
-    for kind, name, text in (("Train", TRAIN_NAME, t), ("Test", EVAL_NAME, e)):
-        out = HERE / MODEL / kind / "positives" / name
+    for folder, short, stem in REGIMES.values():
+        train_src = HERE / "swin" / "Train" / folder / f"train_{stem('swin')}"
+        eval_src = HERE.parent / "masses" / "swin" / "Test" / folder / f"eval_{stem('swin')}"
+        train_name, eval_name = f"train_{stem(MODEL)}", f"eval_{stem(MODEL)}"
+        t = header(patch_model(train_src.read_text()), "training", train_src)
+        e = header(eval_paths(patch_model(eval_src.read_text()), folder, short, train_name), "evaluation", eval_src)
+        write(folder, (("Train", train_name, t), ("Test", eval_name, e)))
+
+
+def write(folder, items):
+    for kind, name, text in items:
+        out = HERE / MODEL / kind / folder / name
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(text)
         print(out.relative_to(HERE))
