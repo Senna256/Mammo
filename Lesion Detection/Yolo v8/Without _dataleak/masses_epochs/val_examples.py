@@ -2,10 +2,11 @@
 """Example VAL images with the predictions of every step 2 model (positives regime).
 
 Two modes:
-    predict <key>   runs the checkpoint of the lowest-VAL-loss epoch of one model on every VAL image,
+    predict <key> [--regime positives|4k|full]
+                    runs the checkpoint of the lowest-VAL-loss epoch of one model on every VAL image,
                     with exactly the inference and post-processing of eval_val_epochs.py (NMS 0.70,
                     at most 10 boxes per image, no confidence floor; YOLO12-L through run_nms), and
-                    writes outputs/val_examples/<key>/predictions.csv and ground_truth.csv.
+                    writes outputs/val_examples/[<regime folder>/]<key>/predictions.csv and ground_truth.csv.
     plot            draws a grid: one row per example image, one column per model. Each model is shown
                     at its own 1 FPPI operating point on VAL (IoU 0.30), as visualize_pairs.py did on TEST:
                     ground truth yellow dashed, TP green, FP red, the number is the confidence.
@@ -40,7 +41,21 @@ MODELS = {
     "vit_frcnn": ("ViT-S + FPN + Faster R-CNN", HERE / "vit_frcnn/Test/positives/eval_vit_frcnn_positives_masses.py",
                   HERE / "vit_frcnn/Train/positives"),
     "yolo12l": ("YOLO12-L", HERE / "yolo12l/Test/positives/eval_yolo12l_positives_masses.py", HERE / "yolo12l/Train/positives"),
+    "resnet_frcnn": ("ResNet-50 + FPN + Faster R-CNN (COCO)", HERE / "resnet_frcnn/Test/positives/eval_resnet_frcnn_positives_masses.py",
+                     HERE / "resnet_frcnn/Train/positives"),
 }
+# Folder of each regime and the short name used in the eval script file names (eval_4k_swin_masses.py, ...).
+REGIMES = {"positives": ("positives", None), "4k": ("4k images", "4k"), "full": ("full_dataset", "full")}
+
+
+def model_spec(key, regime):
+    """(name, eval script, run directory, output folder) of one model in one regime."""
+    name, eval_script, run_dir = MODELS[key]
+    if regime == "positives":
+        return name, eval_script, run_dir, OUT / key
+    folder, short = REGIMES[regime]
+    eval_script = eval_script.parent.parent / folder / f"eval_{short}_{key}_masses.py"
+    return name, eval_script, run_dir.parent / folder, OUT / folder / key
 OPERATING_IOU, OPERATING_FPPI = 0.30, 1.0
 GT_COLOR, TP_COLOR, FP_COLOR = "#f5c518", "#1baf7a", "#e5484d"
 
@@ -58,11 +73,11 @@ def lowest_loss_epoch(run_dir):
     return int(df.loc[df.val_loss.idxmin(), "epoch"])
 
 
-def predict(key, threads, workers):
+def predict(key, threads, workers, regime="positives"):
     from torch.utils.data import DataLoader
     from ultralytics.utils.nms import non_max_suppression
     torch.set_num_threads(threads)
-    name, eval_script, run_dir = MODELS[key]
+    name, eval_script, run_dir, out = model_spec(key, regime)
     ev = load_module(eval_script)
     epoch = lowest_loss_epoch(run_dir)
     with contextlib.redirect_stdout(io.StringIO()):
@@ -96,7 +111,6 @@ def predict(key, threads, workers):
                 rows.append((image_id, conf, x1, y1, x2, y2))
         if i % 20 == 0:
             print(f"{key}: batch {i}/{len(loader)}", flush=True)
-    out = OUT / key
     out.mkdir(parents=True, exist_ok=True)
     predictions = pd.DataFrame(rows, columns=["image_id", "confidence", "x1", "y1", "x2", "y2"])
     predictions.to_csv(out / "predictions.csv", index=False)
@@ -187,8 +201,9 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     sub = parser.add_subparsers(dest="mode", required=True)
     p = sub.add_parser("predict"); p.add_argument("key", choices=MODELS)
+    p.add_argument("--regime", choices=REGIMES, default="positives")
     p.add_argument("--threads", type=int, default=20); p.add_argument("--workers", type=int, default=4)
     q = sub.add_parser("plot"); q.add_argument("--n-pos", type=int, default=6); q.add_argument("--n-neg", type=int, default=2)
     q.add_argument("--seed", type=int, default=0)
     a = parser.parse_args()
-    predict(a.key, a.threads, a.workers) if a.mode == "predict" else plot(a.n_pos, a.n_neg, a.seed)
+    predict(a.key, a.threads, a.workers, a.regime) if a.mode == "predict" else plot(a.n_pos, a.n_neg, a.seed)
