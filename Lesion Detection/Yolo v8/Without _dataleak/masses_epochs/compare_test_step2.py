@@ -9,7 +9,8 @@ the point estimates are checked against each model's metrics.json at start-up.
 
 Outputs (Test/outputs/step2_comparison/):
     summary.csv / summary.md      TPR at 0.25 / 0.5 / 1 / 2 FPPI and AP, IoU 0.3 and 0.5, with 95 % CIs
-    paired_diff.csv               model - Swin-T + YOLOv8 of the same regime, TPR@1FPPI and AP@0.3
+    paired_diff.csv               model - Swin-T + YOLOv8 of the same regime, TPR@1FPPI and AP@0.3;
+                                  also Swin-T + FPN + Faster R-CNN - Swin-T + FPN + YOLOv8 (head)
     froc_iou0.30.png, froc_iou0.50.png   FROC curves, one panel per regime
     tpr_vs_iou.png, ap_vs_iou.png        TPR@1FPPI and AP against the IoU threshold
 Bootstrap: paired, resampling studies (2000 replicates, seed 0), as Test/outputs/comparison/bootstrap_ci.py.
@@ -32,6 +33,7 @@ DEST = OUT / "step2_comparison"
 MODELS = [  # key, label, colour, line style
     ("swin", "Swin-T + YOLOv8", "#2a78d6", "-"),
     ("vit", "ViT-S + YOLOv8", "#2a78d6", "--"),
+    ("swin_fpn_yolo", "Swin-T + FPN + YOLOv8", "#c23b8f", "-"),
     ("swin_frcnn", "Swin-T + FPN + Faster R-CNN", "#eb6834", "-"),
     ("vit_frcnn", "ViT-S + FPN + Faster R-CNN", "#eb6834", "--"),
     ("yolo12l", "YOLO12-L (COCO)", "#8a5cc2", "-"),
@@ -85,7 +87,7 @@ def main():
         m = json.loads((folder(key, r) / "metrics.json").read_text())
         mine = metrics(d["tp"][0.3], d["total"], d["n"])["TPR@1"]
         assert abs(mine - m["TPR@IoU0.30_1FPPI"]) < 1e-9, (key, r, mine, m["TPR@IoU0.30_1FPPI"])
-    print("point estimates match metrics.json for all 18 models")
+    print(f"point estimates match metrics.json for all {len(data)} models")
 
     # Studies, for the paired bootstrap (same draws for every model).
     any_d = next(iter(data.values()))
@@ -135,6 +137,17 @@ def main():
                 a, b = boots[("swin", r, 0.3)][name].to_numpy(), boots[(key, r, 0.3)][name].to_numpy()
                 delta = summary.query("key==@key and regime==@r and iou==0.3 and metric==@name").value.item() - \
                     summary.query("key=='swin' and regime==@r and iou==0.3 and metric==@name").value.item()
+                dd = b - a
+                p = min(1.0, 2 * min((dd <= 0).mean(), (dd >= 0).mean()))
+                diffs.append(dict(model=label, regime=r, metric=f"{name} IoU0.3", delta=delta,
+                                  ci_low=np.percentile(dd, 2.5), ci_high=np.percentile(dd, 97.5), p_two_sided=p))
+    # Neck vs head: Swin-T + FPN + Faster R-CNN against Swin-T + FPN + YOLOv8 (same backbone and neck).
+    for base, other, label in [("swin_fpn_yolo", "swin_frcnn", "Swin-T + FPN: Faster R-CNN head vs YOLOv8 head")]:
+        for r in REGIMES:
+            for name in ("TPR@1", "TPR@0.5", "AP"):
+                a, b = boots[(base, r, 0.3)][name].to_numpy(), boots[(other, r, 0.3)][name].to_numpy()
+                delta = summary.query("key==@other and regime==@r and iou==0.3 and metric==@name").value.item() - \
+                    summary.query("key==@base and regime==@r and iou==0.3 and metric==@name").value.item()
                 dd = b - a
                 p = min(1.0, 2 * min((dd <= 0).mean(), (dd >= 0).mean()))
                 diffs.append(dict(model=label, regime=r, metric=f"{name} IoU0.3", delta=delta,
