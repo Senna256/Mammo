@@ -31,7 +31,7 @@ REGIMES = {  # regime: (folder, file prefix style, TRAIN_POSITIVE_FRACTION line)
 }
 
 
-TEMPLATE_COMMIT = "61f33ee"  # templates are read from git (this commit), never from the generated files
+TEMPLATE_COMMIT = "73eeb72"  # templates are read from git (this commit), never from the generated files
 
 
 def read_template(path):
