@@ -62,3 +62,9 @@ Multi-view-lesion-detection-in-mammography-main (2)/
 
 # Contains the private ntfy topic (repo is public)
 notify_done.sh
+
+# EmbeddingGemma: embeddings and figures are VinDr data (PhysioNet restricted, repo is public)
+Embeddings/output/
+Embeddings/figures/
+*.npy
+!Embeddings/similars_template.html

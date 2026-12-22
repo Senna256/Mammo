@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mamografies semblants EmbeddingGemma</title>
+<meta name="claude:search" content="Explorador de veïns més propers a l'espai d'embeddings d'EmbeddingGemma per a mamografies de VinDr-Mammo test. Es tria una mamografia de consulta i es veuen les cinc imatges amb l'embedding més semblant, amb les masses marcades en vermell i, sota cada imatge, el seu embedding de 768 números com a graella de colors, o la diferència amb la consulta. Barres mostren quines característiques comparteixen les veïnes. Recuperació d'imatges semblants, cerca per similitud.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--ink:light-dark(#141210,#eeeae4);--soft:light-dark(#5b5650,#aaa39a);--panel:light-dark(#fff,#221f1c);--rule:light-dark(#cfcac2,#3a3531);--brick:light-dark(#c8371e,#ff6a4d);--film:#050505}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(32px,4.6vw,50px);line-height:1.05;margin:0 0 14px;font-weight:700;max-width:22ch}
+h2{font-size:clamp(22px,2.6vw,30px);line-height:1.15;margin:0 0 10px}
+p{margin:0 0 12px;max-width:68ch}
+.lede{font-size:17px;color:var(--soft)}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px;margin-top:22px}
+.fig{background:var(--panel);padding:16px 18px;border-top:3px solid var(--ink)}
+.fig b{display:block;font-size:clamp(34px,4vw,46px);line-height:1;margin-bottom:6px}
+.fig.hot b{color:var(--brick)}
+.fig span{color:var(--soft);font-size:15px}
+.pick{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.pick button{font:inherit;font-size:15px;min-height:44px;padding:8px 14px;border:1px solid var(--rule);background:var(--panel);color:var(--ink);cursor:pointer}
+.pick button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.pick button:focus-visible{outline:3px solid var(--brick);outline-offset:2px}
+.pick .m{color:var(--brick);font-weight:700}
+.pick button[aria-pressed=true] .m{color:inherit}
+.strip{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;align-items:start}
+@media(max-width:900px){.strip{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:480px){.strip{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tile{background:var(--panel);padding:8px 8px 10px}
+.tile.q{outline:3px solid var(--ink);outline-offset:-3px}
+.film{background:var(--film);height:clamp(220px,30vw,320px);display:flex;justify-content:center;align-items:center}
+.shot{position:relative;height:100%}
+.shot img{height:100%;width:auto;max-width:100%;display:block;object-fit:contain}
+.box{position:absolute;border:2px solid #ff3b1f}
+.tile h3{font-size:15px;margin:8px 0 2px;display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.tile h3 small{font-weight:400;color:var(--soft);font-size:13px}
+.tags{display:flex;flex-wrap:wrap;gap:4px;font-size:13px}
+.tags span{padding:1px 6px;border:1px solid var(--rule);color:var(--soft)}
+.tags span.same{border-color:var(--ink);color:var(--ink)}
+.tags span.mass{background:var(--brick);border-color:var(--brick);color:#fff}
+.legend{font-size:14px;color:var(--soft);margin-top:12px}
+.emb{display:block;width:100%;margin-top:8px;image-rendering:pixelated}
+.embnote{font-size:13px;color:var(--soft);margin-top:3px}
+.mode{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 14px}
+.mode button{font:inherit;font-size:15px;min-height:44px;padding:8px 14px;border:1px solid var(--rule);background:var(--panel);color:var(--ink);cursor:pointer}
+.mode button[aria-pressed=true]{background:var(--brick);border-color:var(--brick);color:#fff}
+.mode button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.scale{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--soft)}
+.scale i{display:block;width:140px;height:12px;background:linear-gradient(90deg,#2463b3,var(--panel),#c8371e);border:1px solid var(--rule)}
+.bars{display:grid;gap:14px;margin-top:18px;max-width:900px}
+.bar .lab{display:flex;justify-content:space-between;gap:10px;font-size:15px;margin-bottom:4px;flex-wrap:wrap}
+.track{position:relative;height:26px;background:var(--panel)}
+.fill{position:absolute;inset:0 auto 0 0;background:var(--ink)}
+.fill.hot{background:var(--brick)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:clamp(20px,4vw,48px)}
+.dark{background:var(--ink);color:var(--bg)}
+.dark p,.dark li{color:inherit}
+.dark .lede{color:inherit;opacity:.8}
+ul{margin:0;padding-left:20px;max-width:68ch}
+li{margin-bottom:8px}
+.warn{border-left:3px solid var(--brick);padding-left:12px}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<h1>Les mamografies més semblants comparteixen vista, no massa</h1>
+<p class="lede">Per a cada mamografia de VinDr test busquem les 5 imatges amb l'embedding d'EmbeddingGemma més semblant, sense comptar les del mateix estudi. Les veïnes gairebé sempre tenen la mateixa vista i el mateix costat; la massa hi pesa molt menys. Sota cada imatge hi ha el seu embedding.</p>
+<div class="figs" id="figs"></div>
+</div></header>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+<h2>Tria una consulta</h2>
+<p>Imatges reals de VinDr test, tal com les veu el model (windowing, costat llarg a 1024, retall de la mama). Les caixes vermelles són masses anotades; les etiquetes amb vora fosca coincideixen amb la consulta.</p>
+<p>Sota cada imatge, el seu embedding: els 768 números en una graella de 24 × 32, llegida per files, en el mateix ordre per a totes les imatges. Vermell, valor positiu; blau, negatiu. Amb <b>Diferència amb la consulta</b>, cada veïna mostra el seu embedding menys el de la consulta: com més pàl·lid, més s'hi assembla.</p>
+<div class="pick" id="pick" role="group" aria-label="Consultes"></div>
+<div class="mode" role="group" aria-label="Què es dibuixa a l'embedding">
+<button type="button" id="mval" aria-pressed="true">Embedding</button>
+<button type="button" id="mdif" aria-pressed="false">Diferència amb la consulta</button>
+<span class="scale"><span id="lo"></span><i></i><span id="hi"></span></span>
+</div>
+<div class="strip" id="strip"></div>
+<p class="legend">Similitud: cosinus entre embeddings de 768 dimensions. |dif|: mitjana del valor absolut de la diferència amb la consulta. Consultes: 6 amb massa i 3 sense.</p>
+</div></section>
+
+<section class="band dark"><div class="wrap two">
+<div>
+<h2>Què comparteixen les 5 veïnes, a tot el test</h2>
+<p class="lede">Percentatge de les 5 veïnes que coincideixen amb la consulta, sobre les 4.000 imatges de test.</p>
+</div>
+<div class="bars" id="bars"></div>
+</div></section>
+
+<section class="band"><div class="wrap two">
+<div>
+<h2>Per què el classificador lineal sí que troba les masses</h2>
+<p>Totes les parelles d'imatges tenen similituds molt altes i molt juntes: <b id="simrange"></b>. La vista, el costat i la densitat ocupen gairebé tot el vector, i són el que decideix qui és "a prop".</p>
+<p>La massa és una direcció petita dins d'aquests 768 números. Una cerca per similitud global no la prioritza, però un classificador lineal entrenat sí que la pot aïllar: per això arriba a 0,859 d'AUROC per imatge mentre que les veïnes amb massa només són <b id="nnmass"></b>.</p>
+</div>
+<div>
+<h2>Com està fet</h2>
+<ul>
+<li>Model: google/embeddinggemma-biomed, congelat, embeddings per imatge de 768 dimensions.</li>
+<li>Pool de cerca: les <span id="npool"></span> imatges de VinDr test, que el model no va veure en el preentrenament. S'exclouen les imatges del mateix estudi que la consulta.</li>
+<li>Etiqueta: només massa (categoria <i>Mass</i> de VinDr). Una imatge amb calcificacions o asimetries però sense massa compta com a "sense massa".</li>
+<li>És recuperació d'imatges senceres, no detecció: el model no sap on és la massa.</li>
+<li class="warn">Conté imatges de VinDr-Mammo (PhysioNet Restricted Health Data License): no la comparteixis amb ningú que no tingui accés aprovat a VinDr.</li>
+</ul>
+</div>
+</div></section>
+
+<script id="data" type="application/json">__DATA__</script>
+<script>
+{
+const D = JSON.parse(document.getElementById('data').textContent);
+const S = D.stats, Q = D.queries;
+const pct = x => (x * 100).toLocaleString('ca', {maximumFractionDigits: 1}) + ' %';
+const num = x => x.toLocaleString('ca', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+document.getElementById('figs').innerHTML = [
+  [pct(S.share.view_lat[0]), `de les veïnes tenen la mateixa vista i el mateix costat que la consulta`, ''],
+  [pct(S.mass_if_mass), `de les veïnes d'una imatge amb massa també en tenen`, 'hot'],
+  [`${num(S.sim_p1)}–${num(S.sim_p99)}`, 'rang de similitud entre el 98 % central de parelles d\'imatges', ''],
+].map(([b, t, c]) => `<div class="fig ${c}"><b>${b}</b><span>${t}</span></div>`).join('');
+
+document.getElementById('simrange').textContent = `el 98 % central va de ${num(S.sim_p1)} a ${num(S.sim_p99)}, amb mediana ${num(S.sim_med)}`;
+document.getElementById('nnmass').textContent = `el ${pct(S.mass_if_mass)}`;
+document.getElementById('npool').textContent = S.n.toLocaleString('ca');
+
+const bars = [
+  ['Mateixa vista i costat', S.share.view_lat[0], ''],
+  ['Mateix costat (L/R)', S.share.lat[0], ''],
+  ['Mateixa projecció (CC/MLO)', S.share.view[0], ''],
+  ['Mateixa densitat', S.share.density[0], ''],
+  ['Massa, si la consulta en té', S.mass_if_mass, 'hot'],
+  ['Massa, si la consulta no en té', S.mass_if_neg, 'hot'],
+];
+document.getElementById('bars').innerHTML = bars.map(([l, v, c]) => `
+  <div class="bar"><div class="lab"><span>${l}</span><b>${pct(v)}</b></div>
+  <div class="track"><div class="fill ${c}" style="width:${v * 100}%"></div></div></div>`).join('');
+
+const pick = document.getElementById('pick'), strip = document.getElementById('strip');
+pick.innerHTML = Q.map((q, i) => `<button type="button" id="q${i}" aria-pressed="false">Consulta ${i + 1} · ${q.query.mass ? '<span class="m">amb massa</span>' : 'sense massa'}</button>`).join('');
+
+function tile(c, q, isQ, n) {
+  const tag = (txt, same, extra = '') => `<span class="${same ? 'same' : ''} ${extra}">${esc(txt)}</span>`;
+  const boxes = c.boxes.map(b => `<div class="box" style="left:${b[0]}%;top:${b[1]}%;width:${b[2]}%;height:${b[3]}%"></div>`).join('');
+  const head = isQ ? 'Consulta' : `#${n} <small>similitud ${num(c.sim)}</small>`;
+  return `<figure class="tile ${isQ ? 'q' : ''}" style="margin:0">
+    <div class="film"><div class="shot" style="aspect-ratio:${c.ratio}"><img src="${c.src}" alt="Mamografia ${esc(c.view)}${c.mass ? ' amb massa' : ''}">${boxes}</div></div>
+    <canvas class="emb" width="32" height="24" aria-label="Embedding de 768 dimensions en graella de 24 per 32"></canvas>
+    <div class="embnote">${isQ ? 'embedding de la consulta' : `|dif| ${absdiff(c.emb, q.emb).toFixed(4).replace('.', ',')}`}</div>
+    <h3>${head}</h3>
+    <div class="tags">${tag(c.mass ? 'massa' : 'sense massa', !isQ && c.mass === q.mass, c.mass ? 'mass' : '')}${tag(c.view, !isQ && c.view === q.view)}${tag('densitat ' + c.density, !isQ && c.density === q.density)}${tag('BI-RADS ' + c.birads, !isQ && c.birads === q.birads)}</div>
+  </figure>`;
+}
+
+function absdiff(a, b) { let s = 0; for (let k = 0; k < a.length; k++) s += Math.abs(a[k] - b[k]); return s / a.length; }
+
+// One colour scale per mode, shared by every query: the 99th percentile of |value|.
+function p99(vals) { const a = vals.map(Math.abs).sort((x, y) => x - y); return a[Math.floor(a.length * 0.99)]; }
+const allVals = Q.flatMap(q => [q.query, ...q.neigh].flatMap(c => c.emb));
+const allDifs = Q.flatMap(q => q.neigh.flatMap(c => c.emb.map((v, k) => v - q.query.emb[k])));
+const SCALE = { val: p99(allVals), dif: p99(allDifs) };
+const NEG = [36, 99, 179], POS = [200, 55, 30];
+let cur = 0, mode = 'val';
+
+function rgb(s) { const m = s.match(/\d+(\.\d+)?/g) || ['255', '255', '255']; return m.slice(0, 3).map(Number); }
+function paint(cv, vec, ref, scale) {
+  const ctx = cv.getContext('2d'), img = ctx.createImageData(32, 24);
+  const mid = rgb(getComputedStyle(cv.closest('.tile')).backgroundColor);
+  for (let k = 0; k < 768; k++) {
+    const v = ref ? vec[k] - ref[k] : vec[k];
+    const t = Math.max(-1, Math.min(1, v / scale)), end = t < 0 ? NEG : POS, a = Math.abs(t);
+    for (let ch = 0; ch < 3; ch++) img.data[k * 4 + ch] = Math.round(mid[ch] + (end[ch] - mid[ch]) * a);
+    img.data[k * 4 + 3] = 255;
+  }
+  ctx.putImageData(img, 0, 0);
+}
+const fmt = x => (x >= 0 ? '+' : '−') + Math.abs(x).toFixed(3).replace('.', ',');
+function drawEmb() {
+  const q = Q[cur], cards = [q.query, ...q.neigh], s = SCALE[mode];
+  strip.querySelectorAll('canvas.emb').forEach((cv, n) => {
+    const diff = mode === 'dif' && n > 0;
+    paint(cv, cards[n].emb, diff ? q.query.emb : null, diff ? s : SCALE.val);
+  });
+  document.getElementById('lo').textContent = fmt(-s);
+  document.getElementById('hi').textContent = fmt(s);
+}
+
+function show(i) {
+  cur = i;
+  const q = Q[i];
+  strip.innerHTML = tile(q.query, q.query, true) + q.neigh.map((c, n) => tile(c, q.query, false, n + 1)).join('');
+  pick.querySelectorAll('button').forEach((b, j) => b.setAttribute('aria-pressed', String(j === i)));
+  drawEmb();
+}
+function setMode(m) {
+  mode = m;
+  document.getElementById('mval').setAttribute('aria-pressed', String(m === 'val'));
+  document.getElementById('mdif').setAttribute('aria-pressed', String(m === 'dif'));
+  drawEmb();
+}
+document.getElementById('mval').addEventListener('click', () => setMode('val'));
+document.getElementById('mdif').addEventListener('click', () => setMode('dif'));
+const themeObs = new MutationObserver(drawEmb);
+themeObs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+pick.addEventListener('click', e => { const b = e.target.closest('button'); if (b) show(+b.id.slice(1)); });
+pick.addEventListener('keydown', e => {
+  const bs = [...pick.querySelectorAll('button')], i = bs.indexOf(document.activeElement);
+  if (i < 0 || !['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
+  const j = (i + (e.key === 'ArrowRight' ? 1 : bs.length - 1)) % bs.length;
+  bs[j].focus(); show(j);
+});
+show(0);
+}
+</script>
+</body>
+</html>
